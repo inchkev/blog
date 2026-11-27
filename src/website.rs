@@ -70,10 +70,12 @@ fn load_syntax_theme<P: AsRef<Path>>(theme: &str, theme_path: P, output_path: P)
 fn markdown_to_body_html(markdown: &str, options: &markdown::Options) -> (String, bool) {
     let html = markdown::to_html_with_options(markdown, options).unwrap();
     let html_document = kuchikiki::parse_html().one(html);
+
     let has_code_blocks = html::has_code_blocks(&html_document);
     if has_code_blocks {
         html::syntax_highlight_code_blocks(&html_document);
     }
+    // html::add_id_to_headings(&html_document);
 
     // Get just what's inside the <body> tag
     let body_content = html::get_body_children_of_document(&html_document)

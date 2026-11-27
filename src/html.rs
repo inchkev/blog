@@ -150,6 +150,51 @@ pub fn copy_relative_path_images_and_update_image_src<P: AsRef<Path>, Q: AsRef<P
     Ok(copied_files)
 }
 
+pub fn update_references_section(document: &NodeRef) {
+    for backref in document.select("a[data-footnote-backref]").unwrap() {
+        let backref_node = backref.as_node();
+
+        let backref_symbol_node = backref_node.first_child().unwrap();
+        let mut backref_symbol_text = backref_symbol_node.as_text().unwrap().borrow_mut();
+        *backref_symbol_text = backref_symbol_text.replace('\u{21A9}', "^");
+        // NOTE: If you'd like to keep U+21A9, read the following:
+        // Add the U+FE0F "text varation selector" character after
+        // the backref symbol (U+21A9 leftwards arrow with hook)
+
+        // Move backref to the beginning of the paragraph
+        let Some(parent) = backref_node.parent() else {
+            continue;
+        };
+
+        // Make sure parent is a <p> tag
+        if parent.as_element().map(|e| e.name.local.as_ref()) != Some("p") {
+            continue;
+        }
+
+        // Remove trailing space before backref if it exists
+        if let Some(prev_sibling) = backref_node.previous_sibling() {
+            if let Some(prev_text) = prev_sibling.as_text() {
+                let mut prev_text = prev_text.borrow_mut();
+                if prev_text.ends_with(' ') {
+                    *prev_text = prev_text.trim_end().into();
+                }
+            }
+        }
+
+        // Move backref node to the beginning of the <p> tag
+        backref_node.detach();
+        if parent.first_child().is_some() {
+            parent.prepend(backref_node.clone());
+            // Add a space after the backref
+            let space_node = NodeRef::new_text(" ");
+            backref_node.insert_after(space_node);
+        } else {
+            // If paragraph is somehow empty, just append
+            parent.append(backref_node.clone());
+        }
+    }
+}
+
 pub fn has_code_blocks(document: &NodeRef) -> bool {
     document.select("pre code").unwrap().next().is_some()
 }
@@ -198,47 +243,9 @@ pub fn syntax_highlight_code_blocks(document: &NodeRef) {
     }
 }
 
-pub fn update_references_section(document: &NodeRef) {
-    for backref in document.select("a[data-footnote-backref]").unwrap() {
-        let backref_node = backref.as_node();
-
-        let backref_symbol_node = backref_node.first_child().unwrap();
-        let mut backref_symbol_text = backref_symbol_node.as_text().unwrap().borrow_mut();
-        *backref_symbol_text = backref_symbol_text.replace('\u{21A9}', "^");
-        // NOTE: If you'd like to keep U+21A9, read the following:
-        // Add the U+FE0F "text varation selector" character after
-        // the backref symbol (U+21A9 leftwards arrow with hook)
-
-        // Move backref to the beginning of the paragraph
-        let Some(parent) = backref_node.parent() else {
-            continue;
-        };
-
-        // Make sure parent is a <p> tag
-        if parent.as_element().map(|e| e.name.local.as_ref()) != Some("p") {
-            continue;
-        }
-
-        // Remove trailing space before backref if it exists
-        if let Some(prev_sibling) = backref_node.previous_sibling() {
-            if let Some(prev_text) = prev_sibling.as_text() {
-                let mut prev_text = prev_text.borrow_mut();
-                if prev_text.ends_with(' ') {
-                    *prev_text = prev_text.trim_end().into();
-                }
-            }
-        }
-
-        // Move backref node to the beginning of the <p> tag
-        backref_node.detach();
-        if parent.first_child().is_some() {
-            parent.prepend(backref_node.clone());
-            // Add a space after the backref
-            let space_node = NodeRef::new_text(" ");
-            backref_node.insert_after(space_node);
-        } else {
-            // If paragraph is somehow empty, just append
-            parent.append(backref_node.clone());
-        }
+pub fn add_id_to_headings(document: &NodeRef) {
+    let headings = document.select("h1, h2, h3, h4, h5, h6").unwrap();
+    for heading in headings {
+        dbg!(&heading.name.local, heading.text_contents());
     }
 }

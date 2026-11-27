@@ -1,11 +1,11 @@
-use std::fmt;
 use std::fs::{self, File};
-use std::io::{self, BufReader};
 use std::path::{Path, PathBuf};
+use std::{fmt, io};
 
 use anyhow::Result;
 use base64::engine::general_purpose;
 use base64::Engine as _;
+use digest_io::IoWrapper;
 use glob::glob;
 use rayon::prelude::*;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
@@ -37,11 +37,10 @@ impl Checksum {
     }
 
     pub fn from_file<P: AsRef<Path>>(path: P) -> Result<Self> {
-        let file = File::open(path)?;
-        let mut reader = BufReader::new(file);
-        let mut hasher = Sha256::new();
-        io::copy(&mut reader, &mut hasher)?;
-        let hash = hasher.finalize();
+        let mut hasher = IoWrapper(Sha256::new());
+        let mut f = File::open(path)?;
+        io::copy(&mut f, &mut hasher)?;
+        let hash = hasher.0.finalize();
         Ok(Self::from_sha256(&hash))
     }
 
