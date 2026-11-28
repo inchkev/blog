@@ -17,8 +17,8 @@ Shake with ice, strain, serve in a chilled martini glass. Garnish with a fennel 
 ### Details
 
 - **Fennel infused gin**: I followed [this recipe](https://www.liquor.com/fennelcello-recipe-5120764) for “fennelcello” but I used gin (hendrick’s) instead of vodka and the final result didn’t taste very strongly of fennel.
-- **Fennel syrup**: I added an equal weight of sugar to a finely diced fennel bulb including the fronds. Let that sit overnight, then strain through a cheese cloth. (Caveat: this didn’t give the intense anise-y fennel flavor I was looking for. I would try a simmered syrup with star anise.)
-- Next steps: experiment with using [Arak](<https://en.wikipedia.org/wiki/Arak_(drink)>) or Italian finocchietto liquer (or try [making my own](https://www.cucicucicoo.com/2017/07/homemade-wild-fennel-liqueur-recipe-finocchietto-digestif/)).
+- **Fennel syrup**: I added an equal weight of sugar to a finely diced fennel bulb including the fronds. Let that sit overnight, then strain through a cheesecloth. (Caveat: this didn’t give the intense anise-y fennel flavor I was looking for. I would try a simmered syrup with star anise.)
+- Next steps: experiment with using [Arak](<https://en.wikipedia.org/wiki/Arak_(drink)>) or Italian finocchietto liqueur (or try [making my own](https://www.cucicucicoo.com/2017/07/homemade-wild-fennel-liqueur-recipe-finocchietto-digestif/)).
 
 ## Savory: Tomato martini
 
@@ -37,5 +37,5 @@ Stir over ice, strain, serve in a chilled martini glass. Garnish with a fresh or
 	- Mash until a lot of liquid has been released.
 	- Add additional salt, msg, and red wine vinegar to balance. Add only small amounts at a time. This is only really needed when the tomatoes you are using are not the ripest.
 	- Freeze.
-	- Let defrost and strain over a cheese cloth.
+	- Let defrost and strain over a cheesecloth.
 - I used [Bordiga Bianco Vermouth](https://www.bittersandbottles.com/products/bordiga-bianco-vermouth), it is so good.

@@ -38,7 +38,7 @@ I adapted this recipe primarily from Redditor _CatfromLongIsland_’s recipe for
 4. When ready to bake, heat oven to 350°F (180°C). Line 2 baking sheets with parchment paper.
 5. Scoop 3 tablespoon mounds of dough (or using a #20 scoop) onto baking sheets, sprinkling them generously with turbinado sugar. Place them at least 2 inches apart and bake until the cookies have leveled out and the edges become slightly golden, 18 to 22 minutes. Immediately after pulling cookies from oven, top with flaky salt. Let cool for 5 minutes on the baking sheet before transferring to racks to cool completely.
 
-The cookies are best enjoyed day-of, once they have fully cooled and edges remain crispy. Store cookies in an loosely sealed tin/container at room temp with a paper towel. If you store them in an airtight container, they will last up to a week but the edges will lose their crispiness (they will still taste great).
+The cookies are best enjoyed day-of, once they have fully cooled and edges remain crispy. Store cookies in a loosely sealed tin/container at room temp with a paper towel. If you store them in an airtight container, they will last up to a week but the edges will lose their crispiness (they will still taste great).
 
 ![16 delicious almond sugar cookies, on a wire rack, on a granite countertop](IMG_7762.JPG "Excuse the lighting")
 

@@ -346,6 +346,9 @@ impl Website {
                 Ok(result) => result,
                 Err(e) => {
                     eprintln!("cannot postprocess {}:\n{e}", page.slug());
+                    if let Some(sm) = &mut self.state_manager {
+                        sm.unset_checksum(page.slug());
+                    }
                     continue;
                 }
             };

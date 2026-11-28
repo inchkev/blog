@@ -14,5 +14,5 @@ All images, unless otherwise specified, are licensed under [CC BY-SA 4.0](https:
 
 - Source code: https://github.com/inchkev/blog
 - Used: Rust, HTML, CSS
-- Fonts: [CMU Concrete and CMU Typewriter](https://www.fontsquirrel.com/fonts/computer-modern) by Donald Knuth and whatever system-ui serif font stack github uses
+- Fonts: [CMU Concrete and CMU Typewriter](https://www.fontsquirrel.com/fonts/computer-modern) by Donald Knuth and whatever system-ui sans-serif font stack github uses
 - Background photo by me
