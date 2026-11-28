@@ -71,11 +71,11 @@ impl StateManager {
     /// Returns whether or not the page should be rebuilt, when:
     /// - A full rebuild is required, OR
     /// - The page is new (not in previous state), OR
-    /// - The page's content checksum `page_map_next`.
+    /// - The page's content checksum differs from the previous build.
     ///
     /// Must be called after `set_checksum` for the given slug.
     pub fn should_rebuild(&self, slug: &str) -> bool {
-        // Full rebuild if watched files page_map_next
+        // Full rebuild if watched files changed
         if self.bulk_has_changed() {
             return true;
         }
@@ -90,7 +90,7 @@ impl StateManager {
         prev_checksum != next_checksum
     }
 
-    /// Set the index checksum and return whether the index should be rebuilt.
+    /// Set the index checksum for the next build.
     pub fn set_index_checksum(&mut self, checksum: Checksum) {
         self.next.index_checksum = Some(checksum);
     }

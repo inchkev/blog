@@ -500,10 +500,9 @@ impl Website {
         Ok(())
     }
 
-    /// Recursively copies contents of `src` directory to `dest` directory.
+    /// Recursively copies a static source directory to `dest`.
     ///
-    /// - `root_path`: root static directory to copy from
-    /// - `relative_path`: source path, relative to `static_dir`
+    /// - `src_relative_path`: source directory, relative to `self.static_path`
     /// - `dest`: destination directory to copy to
     fn copy_static_dir_recursive(&mut self, src_relative_path: &Path, dest: &Path) -> Result<()> {
         let dir_path = self.static_path.join(src_relative_path);
