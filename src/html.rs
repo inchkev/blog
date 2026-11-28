@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::ffi::OsString;
 use std::fs;
 use std::path::Path;
@@ -244,8 +245,20 @@ pub fn syntax_highlight_code_blocks(document: &NodeRef) {
 }
 
 pub fn add_id_to_headings(document: &NodeRef) {
-    let headings = document.select("h1, h2, h3, h4, h5, h6").unwrap();
-    for heading in headings {
-        dbg!(&heading.name.local, heading.text_contents());
+    let mut seen: HashMap<_, usize> = HashMap::new();
+    for heading in document.select("h1, h2, h3, h4, h5, h6").unwrap() {
+        let mut attributes = heading.attributes.borrow_mut();
+        if attributes.contains("id") {
+            continue;
+        }
+        let slug = slug_intl::slugify(&heading.text_contents());
+        let count = seen.entry(slug.clone()).or_default();
+        *count += 1;
+        let id = if *count == 1 {
+            slug
+        } else {
+            format!("{slug}-{count}")
+        };
+        attributes.insert("id", id);
     }
 }

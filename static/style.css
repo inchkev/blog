@@ -64,7 +64,7 @@ header, footer, .posts, .article {
 }
 header, footer {
   background-color: var(--bg-main);
-  padding: 0.8rem 1.5rem 0.2rem;
+  padding: 0.7rem 1.5rem 0.2rem;
 }
 header {
   border-top: 3px solid var(--green);
@@ -213,15 +213,23 @@ figcaption {
 
 /* CODE BLOCKS, QUOTES, ASIDES */
 pre, blockquote, aside {
-  border: 1px dotted var(--border-accent);
-  /* border-radius: 0.25rem; */
-  background-color: var(--bg-accent);
   margin: 0;
   margin-top: 0.1rem;
   margin-bottom: 1rem;
 }
+pre, aside {
+  border: 1px dotted var(--border-accent);
+  /* border-radius: 0.25rem; */
+  background-color: var(--bg-accent);
+}
+blockquote {
+  border-left: 2px solid var(--border-accent);
+}
 blockquote, aside {
-  padding: 0.75rem;
+  padding: 0.3rem 0.75rem;
+}
+blockquote > :last-child {
+  margin-bottom: 0;
 }
 code, pre, tt, kbd, samp {
   font-family: "cmu_typewriter", 'Nimbus Mono PS', 'Courier New', monospace;
@@ -258,9 +266,8 @@ table th, table td {
 hr {
   margin: 2rem 0;
   border: none;
-  height: 1px;
-  color: var(--hr); /* old IE */
-  background-color: var(--hr); /* modern browser */
+  border-top: 1px dashed var(--hr);
+  height: 0;
 }
 
 /* SUP/SUB */

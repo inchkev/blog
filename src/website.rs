@@ -75,7 +75,7 @@ fn markdown_to_body_html(markdown: &str, options: &markdown::Options) -> (String
     if has_code_blocks {
         html::syntax_highlight_code_blocks(&html_document);
     }
-    // html::add_id_to_headings(&html_document);
+    html::add_id_to_headings(&html_document);
 
     // Get just what's inside the <body> tag
     let body_content = html::get_body_children_of_document(&html_document)
