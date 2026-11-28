@@ -19,7 +19,6 @@
 html, body {
   margin: 0;
   color: var(--text);
-  background-color: white;
   text-size-adjust: none;
   -webkit-text-size-adjust: 100%;
   font-size: 16px;
@@ -63,7 +62,6 @@ header, footer, .posts, .article {
   background-color: var(--bg-main);
 }
 header, footer {
-  background-color: var(--bg-main);
   padding: 0.7rem 1.5rem 0.2rem;
 }
 header {
@@ -112,7 +110,6 @@ header p {
 p, h1, h2, h3, h4, h5, h6, table, ul, ol {
   margin-top: 0;
   margin-bottom: 0.6rem;
-  overflow-wrap: break-word;
 }
 p strong, p b {
   letter-spacing: -0.01rem;
@@ -120,7 +117,6 @@ p strong, p b {
 h1, h2, h3, h4, h5, h6 {
   font-family: -apple-system, system-ui, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
   font-weight: normal;
-  line-height: 26px;
   text-wrap: balance;
 
   color: var(--green);
@@ -163,7 +159,6 @@ a {
   text-decoration-thickness: 1px;
   text-decoration-style: dotted;
   text-underline-offset: 0.2rem;
-  overflow-wrap: break-word;
 }
 .footnotes a {
   word-break: break-all;
@@ -247,7 +242,7 @@ pre code {
   overflow-x: auto;
   display: block;
   line-height: 1.25;
-  padding: 0.5rem 0.75rem;;
+  padding: 0.5rem 0.75rem;
 }
 
 /* TABLES */
