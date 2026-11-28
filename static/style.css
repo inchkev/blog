@@ -68,6 +68,7 @@ header {
   border-top: 3px solid var(--green);
   position: sticky;
   top: -0.7rem;
+  z-index: 1;
   border-bottom: 1px dashed transparent;
   transition: border-bottom-color 0.10s ease-in;
 }
