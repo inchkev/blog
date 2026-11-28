@@ -42,9 +42,8 @@ fn yaml_matter() -> &'static gray_matter::Matter<gray_matter::engine::YAML> {
 }
 
 fn create_tera<P: AsRef<Path>>(template_path: P) -> Tera {
-    let mut tera = Tera::new(&template_path.as_ref().join("*.html").to_string_lossy())
+    let tera = Tera::new(&template_path.as_ref().join("*.html").to_string_lossy())
         .unwrap_or_else(|e| panic!("{e}"));
-    tera.autoescape_on(vec![]);
     // TODO: register custom filters.
     // See https://keats.github.io/tera/docs/#built-in-filters
     tera
