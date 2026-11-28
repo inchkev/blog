@@ -48,7 +48,7 @@ body {
   background-image: image-set(
     url("background.avif") type("image/avif"),
     url("background.webp") type("image/webp"),
-    url("background.jpg") type("image/jpg")
+    url("background.jpg") type("image/jpeg")
   );
   min-height: 100vh;
 }
@@ -118,7 +118,7 @@ p strong, p b {
   letter-spacing: -0.01rem;
 }
 h1, h2, h3, h4, h5, h6 {
-  font-family: -apple-system, "system-ui", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  font-family: -apple-system, system-ui, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
   font-weight: normal;
   line-height: 26px;
   text-wrap: balance;
@@ -205,7 +205,7 @@ figure img {
   margin-bottom: 0.1rem;
 }
 figcaption {
-  font-family: -apple-system, "system-ui", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  font-family: -apple-system, system-ui, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
   color: var(--green);
   font-size: 12px;
   text-align: center;

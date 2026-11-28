@@ -1,5 +1,6 @@
 {% extends "header.html" %}
 {% block url %}/{{ slug }}{% endblock url %}
+{% block og_type %}article{% endblock og_type %}
 {% block style %}
   <link rel="stylesheet" href="/style.css">
 {% if has_code_block %}  <link rel="stylesheet" href="/syntax.min.css">{% endif -%}
@@ -7,7 +8,7 @@
 {% block content -%}
       <header>
         <div>
-          <p id="title"><a href="..">{{ base__name }}</a>/{{ slug }}</p>
+          <p id="title"><a href="/">{{ base__name }}</a>/{{ slug }}</p>
         </div>
       </header>
 

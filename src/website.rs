@@ -437,7 +437,9 @@ impl Website {
     }
 
     fn bake_404(&self) -> Result<()> {
-        let rendered = match self.tera().render("404.html", &Context::new()) {
+        let mut context = Context::new();
+        context.insert("title", "404");
+        let rendered = match self.tera().render("404.html", &context) {
             Ok(r) => r,
             Err(e) => {
                 if matches!(e.kind, tera::ErrorKind::TemplateNotFound(_)) {
