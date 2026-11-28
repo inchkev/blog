@@ -1,5 +1,4 @@
 use std::cell::OnceCell;
-use std::cmp::Reverse;
 use std::collections::HashSet;
 use std::ffi::OsString;
 use std::fs::{self, File};
@@ -233,13 +232,11 @@ impl Website {
             println!("Full rebuild required...");
         }
 
-        // Collect markdown files and sort by creation time (newest first)
-        let mut content_paths: Vec<_> =
+        let content_paths: Vec<_> =
             glob(self.content_path.join("*.md").to_string_lossy().as_ref())
                 .unwrap()
                 .filter_map(std::result::Result::ok)
                 .collect();
-        content_paths.sort_by_key(|p| Reverse(p.metadata().ok().and_then(|m| m.created().ok())));
 
         for path in content_paths {
             let file_contents = match fs::read_to_string(&path) {

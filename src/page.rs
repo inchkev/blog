@@ -126,4 +126,8 @@ impl PartialPage {
     pub fn date(&self) -> &str {
         &self.date
     }
+
+    pub fn slug(&self) -> &str {
+        &self.slug
+    }
 }

@@ -20,9 +20,9 @@ impl PageBundle {
     }
 
     pub fn sort_pages(&mut self) {
-        // Sort pages in reverse "date" field order (should be mostly sorted already,
-        // since we've walked the directory in reverse file creation date.
-        self.pages.sort_by(|a, b| b.date().cmp(a.date()));
+        // Dates compare as strings, so they must all use one zero-padded format (YYYY-MM-DD).
+        self.pages
+            .sort_by(|a, b| b.date().cmp(a.date()).then_with(|| a.slug().cmp(b.slug())));
     }
 
     /// Note: to ensure a consistent order of pages, call `sort_pages` first.
@@ -31,5 +31,34 @@ impl PageBundle {
         context.insert("pages", &self.pages);
         context.insert("build_time", build_time.unwrap_or_default());
         Ok(tera.render("index.html", &context)?)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::page::PageFrontMatter;
+
+    fn page(slug: &str, date: Option<&str>) -> Page {
+        let mut fm = serde_json::json!({ "slug": slug });
+        if let Some(date) = date {
+            fm["date"] = date.into();
+        }
+        let fm: PageFrontMatter = serde_json::from_value(fm).unwrap();
+        Page::try_from_front_matter(fm, "").unwrap()
+    }
+
+    #[test]
+    fn sort_pages_by_date_and_slug() {
+        let mut bundle = PageBundle::default();
+        bundle
+            .add_page(page("undated", None))
+            .add_page(page("b-tie", Some("2026-01-01")))
+            .add_page(page("older", Some("2025-06-01")))
+            .add_page(page("a-tie", Some("2026-01-01")))
+            .add_page(page("newest", Some("2026-11-26")));
+        bundle.sort_pages();
+        let slugs: Vec<_> = bundle.pages().iter().map(PartialPage::slug).collect();
+        assert_eq!(slugs, ["newest", "a-tie", "b-tie", "older", "undated"]);
     }
 }
