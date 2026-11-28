@@ -5,7 +5,9 @@
 {% endblock style %}
 {% block content -%}
       <header>
-        <p id="title"><a href="..">{{ base__name }}</a>/404</p>
+        <div>
+          <p id="title"><a href="..">{{ base__name }}</a>/404</p>
+        </div>
       </header>
 
       <div class="article">
@@ -15,7 +17,7 @@
         <p>this file either doesn't exist, or once existed but was since renamed, moved, or deleted.</p>
       </div>
 
-      <footer>
+      {# <footer>
         <a href="..">home</a>
-      </footer>
+      </footer> #}
 {%- endblock content %}

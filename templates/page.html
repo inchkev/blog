@@ -6,7 +6,9 @@
 {% endblock style %}
 {% block content -%}
       <header>
-        <p id="title"><a href="..">{{ base__name }}</a>/{{ slug }}</p>
+        <div>
+          <p id="title"><a href="..">{{ base__name }}</a>/{{ slug }}</p>
+        </div>
       </header>
 
       <div class="article">
@@ -20,9 +22,10 @@
         </div>
       </div>
 
-      <footer>
+      {# <footer>
         <a href="..">home</a>
-      </footer>
+      </footer> #}
 
       <script src="/photofull.js"></script>
+      <script src="/scrolled.js"></script>
 {%- endblock content %}
