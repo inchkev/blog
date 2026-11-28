@@ -233,7 +233,9 @@ pub fn syntax_highlight_code_blocks(document: &NodeRef) {
         let output_html = html_generator.finalize();
         let code_document = kuchikiki::parse_html().one(output_html);
 
-        let node = code_tag.as_node().first_child().unwrap();
+        let Some(node) = code_tag.as_node().first_child() else {
+            continue;
+        };
         // remove all existing text
         if let Some(text) = node.as_text() {
             text.borrow_mut().clear();

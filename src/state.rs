@@ -55,6 +55,10 @@ impl StateManager {
         })
     }
 
+    pub fn reset(&mut self) {
+        self.curr = WebsiteState::default();
+    }
+
     /// Set a page's checksum for the next build.
     pub fn set_checksum(&mut self, slug: String, checksum: Checksum) {
         _ = self.next.content_map.insert(slug, checksum);

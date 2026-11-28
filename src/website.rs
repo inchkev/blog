@@ -205,7 +205,14 @@ impl Website {
 
     pub fn bake(&mut self, build_time: Option<&str>) -> Result<()> {
         // Ensure output directory exists
+        let output_existed = self.output_path.exists();
         fs::create_dir_all(&self.output_path)?;
+        if !output_existed {
+            if let Some(sm) = &mut self.state_manager {
+                println!("Output directory missing, full rebuild required...");
+                sm.reset();
+            }
+        }
 
         let mut page_bundle = PageBundle::default();
 
