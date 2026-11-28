@@ -297,6 +297,10 @@ a[data-footnote-ref]::after {
   content: "]";
 }
 /* FOOTNOTES SECTION */
+.footnotes {
+  margin-top: 2rem;
+  border-top: 1px dashed var(--hr);
+}
 #footnote-label {
   color: var(--brown);
 }
