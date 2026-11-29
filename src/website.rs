@@ -242,22 +242,19 @@ impl Website {
             let file_contents = match fs::read_to_string(&path) {
                 Ok(contents) => contents,
                 Err(e) => {
-                    eprintln!("cannot read {}:\n{e}", path.as_os_str().to_string_lossy());
+                    eprintln!("cannot read {}:\n{e}", path.to_string_lossy());
                     continue;
                 }
             };
             let parsed_file: ParsedEntity = match yaml_matter().parse(&file_contents) {
                 Ok(pf) => pf,
                 Err(e) => {
-                    eprintln!("cannot parse {}:\n{e}", path.as_os_str().to_string_lossy());
+                    eprintln!("cannot parse {}:\n{e}", path.to_string_lossy());
                     continue;
                 }
             };
             let Some(front_matter_data) = parsed_file.data else {
-                eprintln!(
-                    "cannot find front matter in {}",
-                    path.as_os_str().to_string_lossy()
-                );
+                eprintln!("cannot find front matter in {}", path.to_string_lossy());
                 continue;
             };
 
@@ -266,7 +263,7 @@ impl Website {
                 Err(e) => {
                     eprintln!(
                         "cannot parse front matter in {}:\n{e}",
-                        path.as_os_str().to_string_lossy()
+                        path.to_string_lossy()
                     );
                     continue;
                 }
@@ -279,10 +276,7 @@ impl Website {
             let mut page = match Page::try_from_front_matter(page_front_matter, &path) {
                 Ok(page) => page,
                 Err(e) => {
-                    eprintln!(
-                        "cannot create page from {}:\n{e}",
-                        path.as_os_str().to_string_lossy()
-                    );
+                    eprintln!("cannot create page from {}:\n{e}", path.to_string_lossy());
                     continue;
                 }
             };
@@ -328,7 +322,7 @@ impl Website {
                 Err(e) => {
                     eprintln!(
                         "cannot render shortcodes in {}:\n{e}",
-                        path.as_os_str().to_string_lossy()
+                        path.to_string_lossy()
                     );
                     if let Some(sm) = &mut self.state_manager {
                         sm.unset_checksum(page_slug);
@@ -363,17 +357,14 @@ impl Website {
                 }
             };
             for copied_image in &copied_images {
-                println!(
-                    "  COPY {}",
-                    page_dir.join(copied_image).as_os_str().to_string_lossy()
-                );
+                println!("  COPY {}", page_dir.join(copied_image).to_string_lossy());
             }
             // 4. Create the index.html file!
             let output_path = page_dir.join("index.html");
             let mut output_file = File::create(&output_path)?;
             output_file.write_all(rendered_page.as_bytes())?;
 
-            println!("  WRITE {}", output_path.as_os_str().to_string_lossy());
+            println!("  WRITE {}", output_path.to_string_lossy());
 
             // Delete leftover (stale) files in the page directory.
             for stale_file in existing_files.difference(&copied_images.into_iter().collect()) {
@@ -393,13 +384,10 @@ impl Website {
             for slug in &sm.get_slugs_to_delete() {
                 let delete_path = self.output_path.join(slug);
                 if let Err(e) = fs::remove_dir_all(&delete_path) {
-                    eprintln!(
-                        "cannot delete dir {}/:\n{e}",
-                        delete_path.as_os_str().to_string_lossy()
-                    );
+                    eprintln!("cannot delete dir {}/:\n{e}", delete_path.to_string_lossy());
                     continue;
                 }
-                println!("DELETE {}/", delete_path.as_os_str().to_string_lossy());
+                println!("DELETE {}/", delete_path.to_string_lossy());
             }
         }
 
@@ -425,7 +413,7 @@ impl Website {
             let mut index_file = File::create(&index_path)?;
             index_file.write_all(rendered_index.as_bytes())?;
 
-            println!("WRITE {}", index_path.as_os_str().to_string_lossy());
+            println!("WRITE {}", index_path.to_string_lossy());
         }
 
         if should_full_rebuild {
