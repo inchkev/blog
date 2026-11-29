@@ -1,6 +1,7 @@
 ---
 date: 2024-07-17
 title: About this "blog"
+description: I made a blog! But, true to form, instead of writing the blog posts, I spent all my time building the blog itself. Who knows when I'll actually start writing on here..
 updated: 2026-01-02
 ---
 

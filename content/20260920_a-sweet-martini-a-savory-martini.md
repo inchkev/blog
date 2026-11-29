@@ -1,6 +1,7 @@
 ---
 title: A sweet martini, a savory martini
 date: 2026-09-20
+description: i love martinis. here are two recipes, one sweet and one savory
 draft: false
 ---
 ## Sweet: Herbal lemon drop martini
