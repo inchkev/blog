@@ -41,10 +41,11 @@ fn yaml_matter() -> &'static gray_matter::Matter<gray_matter::engine::YAML> {
 }
 
 fn create_tera<P: AsRef<Path>>(template_path: P) -> Tera {
-    let tera = Tera::new(&template_path.as_ref().join("*.html").to_string_lossy())
+    let mut tera = Tera::new();
+    tera.load_from_glob(&template_path.as_ref().join("*.html").to_string_lossy())
         .unwrap_or_else(|e| panic!("{e}"));
     // TODO: register custom filters.
-    // See https://keats.github.io/tera/docs/#built-in-filters
+    // See https://keats.github.io/tera/docs/#filters
     tera
 }
 
@@ -322,15 +323,18 @@ impl Website {
             // Markdown -> HTML pipeline:
             let markdown = parsed_file.content;
             // 1. Process shortcodes in markdown.
-            let Ok(markdown) = self.shortcode_manager().render_shortcodes(markdown) else {
-                eprintln!(
-                    "cannot render shortcodes in {}",
-                    path.as_os_str().to_string_lossy()
-                );
-                if let Some(sm) = &mut self.state_manager {
-                    sm.unset_checksum(page_slug);
+            let markdown = match self.shortcode_manager().render_shortcodes(markdown) {
+                Ok(markdown) => markdown,
+                Err(e) => {
+                    eprintln!(
+                        "cannot render shortcodes in {}:\n{e}",
+                        path.as_os_str().to_string_lossy()
+                    );
+                    if let Some(sm) = &mut self.state_manager {
+                        sm.unset_checksum(page_slug);
+                    }
+                    continue;
                 }
-                continue;
             };
             // 2. Convert processed markdown to HTML. Because `markdown-rs`
             // outputs a full HTML page, we grab only its <body> content before
@@ -448,7 +452,7 @@ impl Website {
         let rendered = match self.tera().render("404.html", &context) {
             Ok(r) => r,
             Err(e) => {
-                if matches!(e.kind, tera::ErrorKind::TemplateNotFound(_)) {
+                if matches!(e.kind(), tera::ErrorKind::TemplateNotFound(_)) {
                     println!("cannot find template '404.html', consider adding one");
                     return Ok(());
                 }

@@ -1,12 +1,10 @@
-use std::cell::RefCell;
-use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 use std::sync::LazyLock;
 
 use glob::glob;
 use regex::Regex;
-use tera::{Context, Tera};
+use tera::{Context, Kwargs, State, Tera, TeraResult};
 
 static SHORTCODE_REGEX: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\{\{-?\s*[a-zA-Z_][a-zA-Z0-9_]*\s*\(").unwrap());
@@ -18,27 +16,27 @@ struct Shortcode {
 }
 
 impl Shortcode {
-    fn new(content: &str) -> tera::Result<Self> {
+    fn new(content: &str) -> TeraResult<Self> {
         let mut tera = Tera::default();
+        tera.autoescape_on(Vec::<&str>::new());
         tera.add_raw_template("main", content)?;
-        tera.autoescape_on(vec![]);
         Ok(Shortcode { tera })
     }
 }
 
-impl tera::Function for Shortcode {
-    fn call(&self, args: &HashMap<String, tera::Value>) -> tera::Result<tera::Value> {
+impl tera::Function<TeraResult<tera::Value>> for Shortcode {
+    fn call(&self, kwargs: Kwargs, _: &State) -> TeraResult<tera::Value> {
         let mut context = Context::new();
-        for (k, v) in args {
-            context.insert(k, v);
+        for (k, v) in kwargs.iter() {
+            context.insert_value(k.to_string(), v.clone());
         }
         let html = self.tera.render("main", &context)?;
-        Ok(tera::Value::String(html))
+        Ok(tera::Value::safe_string(&html))
     }
 }
 
 pub struct ShortcodeManager {
-    tera: Option<RefCell<Tera>>,
+    tera: Option<Tera>,
 }
 
 impl ShortcodeManager {
@@ -74,18 +72,16 @@ impl ShortcodeManager {
                     continue;
                 }
             };
-            tera.register_function(&name, shortcode);
+            tera.register_function(name.to_string(), shortcode);
             shortcode_names.push(name.to_string());
         }
 
         println!("Shortcodes: {}", shortcode_names.join(", "));
 
-        ShortcodeManager {
-            tera: Some(RefCell::new(tera)),
-        }
+        ShortcodeManager { tera: Some(tera) }
     }
 
-    pub fn render_shortcodes(&self, content: String) -> tera::Result<String> {
+    pub fn render_shortcodes(&self, content: String) -> TeraResult<String> {
         // No shortcodes templates defined
         let Some(ref tera) = self.tera else {
             return Ok(content);
@@ -94,6 +90,6 @@ impl ShortcodeManager {
         if !SHORTCODE_REGEX.is_match(&content) {
             return Ok(content);
         }
-        tera.borrow_mut().render_str(&content, &Context::new())
+        tera.render_str(&content, &Context::new(), false)
     }
 }

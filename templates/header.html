@@ -1,5 +1,6 @@
 {%- set base__name = "p.kevin.garden" -%}
 {%- set display__name = "p.k.g" -%}
+{%- set full_title -%}{% if title %}{{ title }} - {% endif %}{{ display__name }}{%- endset -%}
 <!DOCTYPE html>
 <html lang="en" prefix="og: https://ogp.me/ns#">
 
@@ -7,12 +8,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
 
-  <title>{% if title %}{{ title }} - {% endif %}{{ display__name }}</title>
+  <title>{{ full_title }}</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 
-  <meta name="description" content="{% if title %}{{ title }} - {% endif %}{{ display__name }}">
+  <meta name="description" content="{{ full_title }}">
   <meta name="author" content="Kevin N. Chen">
-  <meta property="og:title" content="{% if title %}{{ title }} - {% endif %}{{ display__name }}">
+  <meta property="og:title" content="{{ full_title }}">
   <meta property="og:type" content="{% block og_type %}website{% endblock og_type %}">
   <meta property="og:url" content="https://{{ base__name }}{% block url %}{% endblock url %}">
   <meta name="twitter:card" content="summary">

@@ -94,7 +94,7 @@ impl Page {
         context.insert("has_code_block", &self.has_code_block);
         context.insert("draft", &self.draft);
         for (k, v) in &self.extra {
-            context.insert(k.as_ref(), v);
+            context.insert(k.to_string(), v);
         }
         Ok(tera.render("page.html", &context)?)
     }
