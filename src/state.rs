@@ -64,6 +64,7 @@ impl StateManager {
         _ = self.next.content_map.insert(slug, checksum);
     }
 
+    #[allow(dead_code)]
     pub fn unset_checksum(&mut self, slug: &str) {
         _ = self.next.content_map.remove(slug);
     }

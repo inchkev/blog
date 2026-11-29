@@ -6,11 +6,12 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
-use anyhow::Result;
+use anyhow::{Context as _, Result};
 use glob::glob;
 use gray_matter::ParsedEntity;
 use kuchikiki::traits::TendrilSink;
 use markdown::{CompileOptions, ParseOptions};
+use rayon::prelude::*;
 use regex::Regex;
 use tera::{Context, Tera};
 
@@ -47,6 +48,19 @@ fn create_tera<P: AsRef<Path>>(template_path: P) -> Tera {
     // TODO: register custom filters.
     // See https://keats.github.io/tera/docs/#filters
     tera
+}
+
+fn markdown_options() -> markdown::Options {
+    markdown::Options {
+        parse: ParseOptions::gfm(),
+        compile: CompileOptions {
+            allow_dangerous_html: true,
+            allow_dangerous_protocol: true,
+            gfm_footnote_label: Some("References".into()),
+            gfm_footnote_back_label: Some("Jump up".into()),
+            ..CompileOptions::default()
+        },
+    }
 }
 
 fn ts<P: AsRef<Path>>(theme_path: P) -> syntect::highlighting::ThemeSet {
@@ -126,6 +140,12 @@ fn postprocess_html<P: AsRef<Path>, Q: AsRef<Path>, R: AsRef<Path>>(
     Ok((rejoined_html, copied_images))
 }
 
+struct PageJob {
+    path: PathBuf,
+    page: Page,
+    content: String,
+}
+
 pub struct Website {
     #[allow(dead_code)]
     base_path: PathBuf,
@@ -137,7 +157,6 @@ pub struct Website {
     theme_path: PathBuf,
     state_manager: Option<StateManager>,
     shortcode_manager: OnceCell<ShortcodeManager>,
-    markdown_options: markdown::Options,
     tera: OnceCell<Tera>,
     config: Config,
     #[allow(dead_code)]
@@ -166,17 +185,6 @@ impl Website {
             Some(StateManager::from_file(&state_path)?)
         };
 
-        let markdown_options = markdown::Options {
-            parse: ParseOptions::gfm(),
-            compile: CompileOptions {
-                allow_dangerous_html: true,
-                allow_dangerous_protocol: true,
-                gfm_footnote_label: Some("References".into()),
-                gfm_footnote_back_label: Some("Jump up".into()),
-                ..CompileOptions::default()
-            },
-        };
-
         Ok(Self {
             base_path,
             content_path,
@@ -186,7 +194,6 @@ impl Website {
             theme_path,
             state_manager,
             shortcode_manager: OnceCell::new(),
-            markdown_options,
             tera: OnceCell::new(),
             config,
             args,
@@ -213,8 +220,6 @@ impl Website {
             }
         }
 
-        let mut page_bundle = PageBundle::default();
-
         // Check if any files that can trigger a full rebuild have changed
         let full_rebuild_paths: Vec<PathBuf> = FULL_REBUILD_GLOBS
             .iter()
@@ -233,12 +238,21 @@ impl Website {
             println!("Full rebuild required...");
         }
 
-        let content_paths: Vec<_> = glob(self.content_path.join("*.md").to_string_lossy().as_ref())
-            .unwrap()
-            .filter_map(std::result::Result::ok)
-            .collect();
+        let mut page_bundle = PageBundle::default();
 
-        for path in content_paths {
+        // Build articles in three phases.
+
+        // Phase 1 (sequential):
+        // - read file
+        // - parse front matter
+        // - decide whether or not it needs to be rebuilt
+
+        let mut page_jobs = Vec::new();
+        let mut seen_page_slugs = HashSet::new();
+
+        for path in glob(self.content_path.join("*.md").to_string_lossy().as_ref())?
+            .filter_map(std::result::Result::ok)
+        {
             let file_contents = match fs::read_to_string(&path) {
                 Ok(contents) => contents,
                 Err(e) => {
@@ -273,7 +287,7 @@ impl Website {
                 continue;
             }
 
-            let mut page = match Page::try_from_front_matter(page_front_matter, &path) {
+            let page = match Page::try_from_front_matter(page_front_matter, &path) {
                 Ok(page) => page,
                 Err(e) => {
                     eprintln!("cannot create page from {}:\n{e}", path.to_string_lossy());
@@ -281,6 +295,13 @@ impl Website {
                 }
             };
             let page_slug = page.slug();
+            if !seen_page_slugs.insert(page_slug.to_string()) {
+                eprintln!(
+                    "cannot build {}:\nslug \"{page_slug}\" is already in use by another page",
+                    path.display(),
+                );
+                continue;
+            }
 
             let file_checksum = Checksum::from_data(&file_contents);
             let should_rebuild = if let Some(sm) = &mut self.state_manager {
@@ -289,94 +310,136 @@ impl Website {
             } else {
                 true
             };
-            // Skip if page itself does not need to be rebuilt
+            // Skip if page does not need to be rebuilt
             if !should_rebuild {
                 page_bundle.add_page(page);
                 // println!("skipped (no changes)");
                 continue;
             }
+            page_jobs.push(PageJob {
+                path,
+                page,
+                content: parsed_file.content,
+            });
+        }
 
-            // Create new page directory, or collect existing files for cleanup later
-            let page_dir = self.output_path.join(page_slug);
-            let existing_files: HashSet<OsString> = match fs::read_dir(&page_dir) {
-                Ok(entries) => entries
-                    .filter_map(std::result::Result::ok)
-                    .map(|entry| entry.file_name())
-                    .filter(|name| name != "index.html")
-                    .collect(),
-                Err(e) if e.kind() == io::ErrorKind::NotFound => {
-                    fs::create_dir(&page_dir)?;
-                    HashSet::new()
-                }
-                Err(e) => {
-                    eprintln!("cannot read page directory {}:\n{e}", page_dir.display());
-                    continue;
-                }
-            };
+        // Phase 2 (parallel):
+        // - build pages that need to be rebuilt
+        // - write page dir (index.html, copied images)
+        // - delete stale files in page dir
+        // - collect logs and results
 
-            // Markdown -> HTML pipeline:
-            let markdown = parsed_file.content;
-            // 1. Process shortcodes in markdown.
-            let markdown = match self.shortcode_manager().render_shortcodes(markdown) {
-                Ok(markdown) => markdown,
-                Err(e) => {
-                    eprintln!(
-                        "cannot render shortcodes in {}:\n{e}",
-                        path.to_string_lossy()
-                    );
-                    if let Some(sm) = &mut self.state_manager {
-                        sm.unset_checksum(page_slug);
+        let tera = self.tera();
+        let shortcode_manager = self.shortcode_manager();
+
+        let page_build_results: Vec<(Page, Vec<String>)> = page_jobs
+            .into_par_iter()
+            .map(|page_job| -> Result<(Page, Vec<String>)> {
+                let PageJob {
+                    path,
+                    mut page,
+                    content: markdown,
+                } = page_job;
+                let result_inner = (|| -> Result<Vec<String>> {
+                    let mut logs: Vec<String> = vec![];
+
+                    // Create new page directory, or collect existing files for cleanup later
+                    let page_dir = self.output_path.join(page.slug());
+                    let existing_files: HashSet<OsString> = match fs::read_dir(&page_dir) {
+                        Ok(entries) => entries
+                            .filter_map(std::result::Result::ok)
+                            .map(|entry| entry.file_name())
+                            .filter(|name| name != "index.html")
+                            .collect(),
+                        Err(e) if e.kind() == io::ErrorKind::NotFound => {
+                            fs::create_dir(&page_dir).with_context(|| {
+                                format!("cannot create page directory {}", page_dir.display())
+                            })?;
+                            HashSet::new()
+                        }
+                        Err(e) => {
+                            return Err(e).with_context(|| {
+                                format!("cannot read page directory {}", page_dir.display())
+                            });
+                        }
+                    };
+
+                    // Markdown -> HTML pipeline:
+                    // 1. Process shortcodes in markdown.
+                    let markdown: String = match shortcode_manager.render_shortcodes(markdown) {
+                        Ok(markdown) => markdown,
+                        Err(e) => {
+                            return Err(e).with_context(|| {
+                                format!("cannot render shortcodes in {}", path.to_string_lossy())
+                            });
+                        }
+                    };
+                    // 2. Convert processed markdown to HTML. Because `markdown-rs`
+                    // outputs a full HTML page, we grab only its <body> content
+                    // before passing it to Tera.
+                    let (body_contents, has_code_blocks) =
+                        markdown_to_body_html(&markdown, &markdown_options());
+                    // Set some page metadata.
+                    page.set_content(body_contents)
+                        .set_has_code_block(has_code_blocks);
+                    // 3. Render ("bake") the HTML contents into a full-formed page.
+                    let rendered_page = page.parbake(tera)?;
+                    // 4. Perform some post-processing on the HTML page.
+                    let (rendered_page, copied_images) = match postprocess_html(
+                        rendered_page,
+                        &page_dir,
+                        &self.content_path,
+                        &self.static_path,
+                    ) {
+                        Ok(result) => result,
+                        Err(e) => {
+                            return Err(e)
+                                .with_context(|| format!("cannot postprocess {}", page.slug()));
+                        }
+                    };
+                    for copied_image in &copied_images {
+                        logs.push(format!(
+                            "  COPY {}",
+                            page_dir.join(copied_image).to_string_lossy()
+                        ));
                     }
-                    continue;
-                }
-            };
-            // 2. Convert processed markdown to HTML. Because `markdown-rs`
-            // outputs a full HTML page, we grab only its <body> content before
-            // passing it to Tera.
-            let (body_contents, has_code_blocks) =
-                markdown_to_body_html(&markdown, &self.markdown_options);
-            // Set some page metadata.
-            page.set_content(body_contents)
-                .set_has_code_block(has_code_blocks);
-            // 3. Render ("bake") the HTML contents into a full-formed page.
-            let rendered_page = page.parbake(self.tera())?;
-            // 4. Perform some post-processing on the HTML page.
-            let (rendered_page, copied_images) = match postprocess_html(
-                rendered_page,
-                &page_dir,
-                &self.content_path,
-                &self.static_path,
-            ) {
-                Ok(result) => result,
-                Err(e) => {
-                    eprintln!("cannot postprocess {}:\n{e}", page.slug());
-                    if let Some(sm) = &mut self.state_manager {
-                        sm.unset_checksum(page.slug());
+                    // 5. Create the index.html file!
+                    let output_path = page_dir.join("index.html");
+                    let mut output_file = File::create(&output_path)?;
+                    output_file.write_all(rendered_page.as_bytes())?;
+
+                    logs.push(format!("  WRITE {}", output_path.to_string_lossy()));
+
+                    // Delete leftover (stale) files in the page directory.
+                    for stale_file in
+                        existing_files.difference(&copied_images.into_iter().collect())
+                    {
+                        let stale_path = page_dir.join(stale_file);
+                        if let Err(e) = fs::remove_file(&stale_path) {
+                            eprintln!("cannot delete stale file {}:\n{e}", stale_path.display());
+                        } else {
+                            logs.push(format!("  DELETE {}", stale_path.display()));
+                        }
                     }
-                    continue;
+
+                    Ok(logs)
+                })();
+
+                match result_inner {
+                    Ok(logs) => Ok((page, logs)),
+                    Err(e) => Err(e.context(format!("cannot build {}", page.slug()))),
                 }
-            };
-            for copied_image in &copied_images {
-                println!("  COPY {}", page_dir.join(copied_image).to_string_lossy());
-            }
-            // 4. Create the index.html file!
-            let output_path = page_dir.join("index.html");
-            let mut output_file = File::create(&output_path)?;
-            output_file.write_all(rendered_page.as_bytes())?;
+            })
+            .collect::<Result<_>>()?;
 
-            println!("  WRITE {}", output_path.to_string_lossy());
-
-            // Delete leftover (stale) files in the page directory.
-            for stale_file in existing_files.difference(&copied_images.into_iter().collect()) {
-                let stale_path = page_dir.join(stale_file);
-                if let Err(e) = fs::remove_file(&stale_path) {
-                    eprintln!("cannot delete stale file {}:\n{e}", stale_path.display());
-                } else {
-                    println!("  DELETE {}", stale_path.display());
-                }
-            }
-
+        // Phase 3 (sequential):
+        // - print collected logs
+        // - push successfully built pages to page bundle
+        for (page, logs) in page_build_results {
             page_bundle.add_page(page);
+            for l in &logs {
+                println!("{l}");
+            }
         }
 
         // Delete stale page directories

@@ -38,4 +38,3 @@ fn main() -> Result<()> {
 }
 
 // todos:
-// - parallelize article processing

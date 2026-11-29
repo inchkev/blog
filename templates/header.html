@@ -1,6 +1,7 @@
 {%- set base__name = "p.kevin.garden" -%}
 {%- set display__name = "p.k.g" -%}
 {%- set full_title -%}{% if title %}{{ title }} - {% endif %}{{ display__name }}{%- endset -%}
+{%- set canonical_url -%}https://{{ base__name }}{% block url %}{% endblock url %}{%- endset -%}
 <!DOCTYPE html>
 <html lang="en" prefix="og: https://ogp.me/ns#">
 
@@ -10,12 +11,13 @@
 
   <title>{{ full_title }}</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="canonical" href="{{ canonical_url }}">
 
   <meta name="description" content="{{ full_title }}">
   <meta name="author" content="Kevin N. Chen">
   <meta property="og:title" content="{{ full_title }}">
   <meta property="og:type" content="{% block og_type %}website{% endblock og_type %}">
-  <meta property="og:url" content="https://{{ base__name }}{% block url %}{% endblock url %}">
+  <meta property="og:url" content="{{ canonical_url }}">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:creator" content="@inchkev">
 

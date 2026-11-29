@@ -60,9 +60,10 @@ pub fn add_dimensions_to_images<P: AsRef<Path>, Q: AsRef<Path>>(
         };
         if let Ok(img_dims) = get_image_dims(img_canonical_path) {
             let mut attributes = img_tag.attributes.borrow_mut();
+            attributes.insert("loading", "lazy".to_string());
+            attributes.insert("decoding", "async".to_string());
             attributes.insert("width", img_dims.width.to_string());
             attributes.insert("height", img_dims.height.to_string());
-            attributes.insert("decoding", "async".to_string());
         }
     }
 }
