@@ -14,8 +14,8 @@
 
       <div class="article">
         <div class="head">
-          <h1>{{ title }}</h1>
-          <p><time datetime="{{ date }}">{{ date }}</time>{% if updated %}, <i>updated <time datetime="{{ updated }}">{{ updated }}</time></i>{% endif %}</p>
+          <h1>{{ title | default(value=slug, boolean=true) }}</h1>
+          <p>{% if date %}<time datetime="{{ date }}">{{ date }}</time>{% else %}undated{% endif %}{% if updated %}, <i>updated <time datetime="{{ updated }}">{{ updated }}</time></i>{% endif %}</p>
         </div>
 
         <div class="contents">

@@ -1,5 +1,8 @@
 {
   "files.associations": {
     "**/templates/**/*.html": "jinja-html"
+  },
+  "search.exclude": {
+    "website/**": true
   }
 }

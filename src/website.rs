@@ -1,10 +1,9 @@
 use std::cell::OnceCell;
 use std::collections::HashSet;
 use std::ffi::OsString;
-use std::fs;
-use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
+use std::{fs, io};
 
 use anyhow::{Context as _, Result};
 use glob::glob;
@@ -43,6 +42,8 @@ fn yaml_matter() -> &'static gray_matter::Matter<gray_matter::engine::YAML> {
 
 fn create_tera<P: AsRef<Path>>(template_path: P, generate_atom_feed: bool) -> Tera {
     let mut tera = Tera::new();
+    // Register filters before loading templates
+    tera.register_filter("date", tera_contrib::dates::date);
     tera.load_from_glob(&template_path.as_ref().join("*.html").to_string_lossy())
         .unwrap_or_else(|e| panic!("{e}"));
     if generate_atom_feed {
@@ -50,7 +51,7 @@ fn create_tera<P: AsRef<Path>>(template_path: P, generate_atom_feed: bool) -> Te
             .unwrap_or_else(|e| panic!("{e}"));
     }
     // TODO: register custom filters.
-    // See https://keats.github.io/tera/docs/#filters
+    // See https://keats.github.io/tera/#filters
     tera
 }
 
@@ -213,6 +214,7 @@ impl Website {
             .get_or_init(|| ShortcodeManager::new(&self.template_path))
     }
 
+    #[allow(clippy::too_many_lines)]
     pub fn bake(&mut self, build_time: Option<&str>) -> Result<()> {
         // Ensure output directory exists
         let output_existed = self.output_path.exists();
@@ -276,16 +278,17 @@ impl Website {
                 continue;
             };
 
-            let page_front_matter = match front_matter_data.deserialize::<PageFrontMatter>() {
-                Ok(fm) => fm,
-                Err(e) => {
-                    eprintln!(
-                        "cannot parse front matter in {}:\n{e}",
-                        path.to_string_lossy()
-                    );
-                    continue;
-                }
-            };
+            let page_front_matter =
+                match serde_path_to_error::deserialize::<_, PageFrontMatter>(&front_matter_data) {
+                    Ok(fm) => fm,
+                    Err(e) => {
+                        eprintln!(
+                            "cannot parse front matter in {}:\n{e}",
+                            path.to_string_lossy()
+                        );
+                        continue;
+                    }
+                };
             if page_front_matter.draft() && !self.config.include_drafts {
                 // println!("skipped (draft)");
                 continue;

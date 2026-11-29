@@ -20,9 +20,8 @@ impl PageBundle {
     }
 
     pub fn sort_pages(&mut self) {
-        // Dates compare as strings, so they must all use one zero-padded format (YYYY-MM-DD).
         self.pages
-            .sort_by(|a, b| b.date().cmp(a.date()).then_with(|| a.slug().cmp(b.slug())));
+            .sort_by(|a, b| b.date().cmp(&a.date()).then_with(|| a.slug().cmp(b.slug())));
     }
 
     /// Note: to ensure a consistent order of pages, call `sort_pages` first.
