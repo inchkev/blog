@@ -6,6 +6,7 @@ use std::sync::LazyLock;
 use std::{fs, io};
 
 use anyhow::{Context as _, Result};
+use chrono_tz::Tz;
 use glob::glob;
 use gray_matter::ParsedEntity;
 use kuchikiki::traits::TendrilSink;
@@ -40,8 +41,9 @@ fn yaml_matter() -> &'static gray_matter::Matter<gray_matter::engine::YAML> {
     &MATTER
 }
 
-fn create_tera<P: AsRef<Path>>(template_path: P, generate_atom_feed: bool) -> Tera {
+fn create_tera<P: AsRef<Path>>(template_path: P, time_zone: Tz, generate_atom_feed: bool) -> Tera {
     let mut tera = Tera::new();
+    tera.global_context().insert("time_zone", time_zone.name());
     // Register filters before loading templates
     tera.register_filter("date", tera_contrib::dates::date);
     tera.load_from_glob(&template_path.as_ref().join("*.html").to_string_lossy())
@@ -50,8 +52,6 @@ fn create_tera<P: AsRef<Path>>(template_path: P, generate_atom_feed: bool) -> Te
         tera.add_template_file(template_path.as_ref().join("atom.xml"), Some("atom.xml"))
             .unwrap_or_else(|e| panic!("{e}"));
     }
-    // TODO: register custom filters.
-    // See https://keats.github.io/tera/#filters
     tera
 }
 
@@ -204,9 +204,18 @@ impl Website {
         })
     }
 
+    pub fn time_zone(&self) -> Tz {
+        self.config.time_zone
+    }
+
     fn tera(&self) -> &Tera {
-        self.tera
-            .get_or_init(|| create_tera(&self.template_path, self.config.generate_atom_feed))
+        self.tera.get_or_init(|| {
+            create_tera(
+                &self.template_path,
+                self.config.time_zone,
+                self.config.generate_atom_feed,
+            )
+        })
     }
 
     fn shortcode_manager(&self) -> &ShortcodeManager {
