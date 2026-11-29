@@ -42,6 +42,12 @@
   };
 })();
 
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    windowfull.exit();
+  }
+});
+
 document.querySelectorAll('img').forEach((img) => {
   img.addEventListener('click', function () {
     windowfull.toggle(this);

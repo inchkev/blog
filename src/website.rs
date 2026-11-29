@@ -232,11 +232,10 @@ impl Website {
             println!("Full rebuild required...");
         }
 
-        let content_paths: Vec<_> =
-            glob(self.content_path.join("*.md").to_string_lossy().as_ref())
-                .unwrap()
-                .filter_map(std::result::Result::ok)
-                .collect();
+        let content_paths: Vec<_> = glob(self.content_path.join("*.md").to_string_lossy().as_ref())
+            .unwrap()
+            .filter_map(std::result::Result::ok)
+            .collect();
 
         for path in content_paths {
             let file_contents = match fs::read_to_string(&path) {
@@ -254,7 +253,10 @@ impl Website {
                 }
             };
             let Some(front_matter_data) = parsed_file.data else {
-                // println!("skipped (no data)");
+                eprintln!(
+                    "cannot find front matter in {}",
+                    path.as_os_str().to_string_lossy()
+                );
                 continue;
             };
 
@@ -273,8 +275,15 @@ impl Website {
                 continue;
             }
 
-            let Ok(mut page) = Page::try_from_front_matter(page_front_matter, &path) else {
-                continue;
+            let mut page = match Page::try_from_front_matter(page_front_matter, &path) {
+                Ok(page) => page,
+                Err(e) => {
+                    eprintln!(
+                        "cannot create page from {}:\n{e}",
+                        path.as_os_str().to_string_lossy()
+                    );
+                    continue;
+                }
             };
             let page_slug = page.slug();
 

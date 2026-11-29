@@ -62,6 +62,7 @@ pub fn add_dimensions_to_images<P: AsRef<Path>, Q: AsRef<Path>>(
             let mut attributes = img_tag.attributes.borrow_mut();
             attributes.insert("width", img_dims.width.to_string());
             attributes.insert("height", img_dims.height.to_string());
+            attributes.insert("decoding", "async".to_string());
         }
     }
 }

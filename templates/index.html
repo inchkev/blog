@@ -31,7 +31,7 @@
       <div class="posts">
       {%- for page in pages %}
         <p class="post">
-          <a href="{{ page.slug }}/">{{ page.date }} -- {{ page.title }}</a>
+          <a href="{{ page.slug }}/"><time datetime="{{ page.date }}">{{ page.date }}</time> -- {{ page.title }}</a>
         </p>
       {%- endfor %}
       </div>

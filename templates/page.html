@@ -15,7 +15,7 @@
       <div class="article">
         <div class="head">
           <h1>{{ title }}</h1>
-          <p>{{ date }}{% if updated %}, <i>updated {{ updated }}</i>{% endif %}</p>
+          <p><time datetime="{{ date }}">{{ date }}</time>{% if updated %}, <i>updated <time datetime="{{ updated }}">{{ updated }}</time></i>{% endif %}</p>
         </div>
 
         <div class="contents">

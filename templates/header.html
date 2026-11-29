@@ -10,7 +10,7 @@
   <title>{% if title %}{{ title }} - {% endif %}{{ display__name }}</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 
-  <meta name="description" content="p.k.g">
+  <meta name="description" content="{% if title %}{{ title }} - {% endif %}{{ display__name }}">
   <meta name="author" content="Kevin N. Chen">
   <meta property="og:title" content="{% if title %}{{ title }} - {% endif %}{{ display__name }}">
   <meta property="og:type" content="{% block og_type %}website{% endblock og_type %}">
