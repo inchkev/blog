@@ -1,7 +1,7 @@
 ---
 title: Almond sugar cookies
-date: 2025-12-29
 description: recipe for a sugar cookie that tastes kind of like a chinese almond cookie!
+date: 2025-12-29
 updated: 2026-01-26
 ---
 Happy 2025!
