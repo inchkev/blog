@@ -109,24 +109,18 @@ impl StateManager {
         key: Option<PathBuf>,
         curr_map: &HashMap<PathBuf, FileState>,
     ) -> Result<(FileState, bool)> {
-        let mut has_changed = false;
         let path = path.as_ref();
         // fix this key path pathbuf stuff
         let key = key.unwrap_or_else(|| path.to_path_buf());
-
-        let new_file_state = if let Some(curr_file_state) = curr_map.get(&key) {
-            if curr_file_state.fast_has_changed(path)? {
-                has_changed = true;
+        if let Some(curr_file_state) = curr_map.get(&key) {
+            let (new_file_state, changed) = curr_file_state.fast_refresh(path)?;
+            if changed {
                 println!("detected file change (fast): {}", path.display());
-                FileState::from_path(path)?
-            } else {
-                *curr_file_state
             }
+            Ok((new_file_state, changed))
         } else {
-            has_changed = true;
-            FileState::from_path(path)?
-        };
-        Ok((new_file_state, has_changed))
+            Ok((FileState::from_path(path)?, true))
+        }
     }
 
     fn fast_get_new_file_state_map_and_check_if_changed(
@@ -305,29 +299,29 @@ impl FileState {
         }
     }
 
-    // TODO: describe the heuristic used to speed up file change checks
-    pub fn fast_has_changed<P: AsRef<Path>>(&self, path: P) -> Result<bool> {
+    /// Returns the current state of `path` and whether its content changed.
+    /// Tries cheap metadata checks before comparing the entire file.
+    pub fn fast_refresh<P: AsRef<Path>>(&self, path: P) -> Result<(Self, bool)> {
         let metadata = fs::metadata(&path)?;
         if metadata.is_dir() {
             // for directories, we're just returning whether/not it exists.
-            match self {
-                Self::Dir => Ok(false),
-                Self::File(..) => Ok(true),
-            }
+            Ok((Self::Dir, !matches!(self, Self::Dir)))
         } else if metadata.is_file() {
-            let &Self::File(m, s, c) = self else {
-                return Ok(true);
-            };
+            // for files, if mtime and size both match, assume no change.
+            // otherwise, compare checksums.
             let modified = metadata.modified()?.duration_since(UNIX_EPOCH)?.as_secs();
             let size = metadata.len();
+            let &Self::File(m, s, c) = self else {
+                return Ok((
+                    Self::File(modified, size, Checksum::from_file(&path)?),
+                    true,
+                ));
+            };
             if m == modified && s == size {
-                return Ok(false);
-            }
-            if s != size {
-                return Ok(true);
+                return Ok((*self, false));
             }
             let checksum = Checksum::from_file(&path)?;
-            Ok(c != checksum)
+            Ok((Self::File(modified, size, checksum), c != checksum))
         } else {
             Err(anyhow!("expected file or directory"))
         }
