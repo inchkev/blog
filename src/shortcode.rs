@@ -1,4 +1,3 @@
-use std::fs;
 use std::path::Path;
 use std::sync::LazyLock;
 
@@ -13,14 +12,19 @@ const SHORTCODE_DIR: &str = "_shortcodes";
 
 struct Shortcode {
     tera: Tera,
+    name: String,
 }
 
 impl Shortcode {
-    fn new(content: &str) -> TeraResult<Self> {
+    fn new(path: &Path, name: String) -> TeraResult<Self> {
         let mut tera = Tera::default();
-        tera.autoescape_on(Vec::<&str>::new());
-        tera.add_raw_template("main", content)?;
-        Ok(Shortcode { tera })
+        tera.add_template_file(path, None)?;
+        if !tera.contains_component(&name) {
+            return Err(tera::Error::message(format!(
+                "cannot find component `{name}`"
+            )));
+        }
+        Ok(Shortcode { tera, name })
     }
 }
 
@@ -30,7 +34,9 @@ impl tera::Function<TeraResult<tera::Value>> for Shortcode {
         for (k, v) in kwargs.iter() {
             context.insert_value(k.to_string(), v.clone());
         }
-        let html = self.tera.render("main", &context)?;
+        let html = self
+            .tera
+            .render_component(&self.name, &context, None, false)?;
         Ok(tera::Value::safe_string(&html))
     }
 }
@@ -56,24 +62,16 @@ impl ShortcodeManager {
         let mut shortcode_names = Vec::new();
 
         for path in shortcode_paths {
-            let content = match fs::read_to_string(&path) {
-                Ok(content) => content,
-                Err(e) => {
-                    eprintln!("cannot read shortcode template {}: {}", path.display(), e);
-                    continue;
-                }
-            };
-
-            let name = path.file_stem().unwrap().to_string_lossy();
-            let shortcode = match Shortcode::new(content.trim()) {
+            let name = path.file_stem().unwrap().to_string_lossy().to_string();
+            let shortcode = match Shortcode::new(&path, name.clone()) {
                 Ok(s) => s,
                 Err(e) => {
-                    eprintln!("cannot parse shortcode template {}: {}", path.display(), e);
+                    eprintln!("cannot load shortcode template {}: {}", path.display(), e);
                     continue;
                 }
             };
-            tera.register_function(name.to_string(), shortcode);
-            shortcode_names.push(name.to_string());
+            tera.register_function(name.clone(), shortcode);
+            shortcode_names.push(name);
         }
 
         println!("Shortcodes: {}", shortcode_names.join(", "));
