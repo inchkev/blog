@@ -1,8 +1,8 @@
 use std::cell::OnceCell;
 use std::collections::HashSet;
 use std::ffi::OsString;
-use std::fs::{self, File};
-use std::io::{self, Write};
+use std::fs;
+use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
@@ -41,10 +41,14 @@ fn yaml_matter() -> &'static gray_matter::Matter<gray_matter::engine::YAML> {
     &MATTER
 }
 
-fn create_tera<P: AsRef<Path>>(template_path: P) -> Tera {
+fn create_tera<P: AsRef<Path>>(template_path: P, generate_atom_feed: bool) -> Tera {
     let mut tera = Tera::new();
     tera.load_from_glob(&template_path.as_ref().join("*.html").to_string_lossy())
         .unwrap_or_else(|e| panic!("{e}"));
+    if generate_atom_feed {
+        tera.add_template_file(template_path.as_ref().join("atom.xml"), Some("atom.xml"))
+            .unwrap_or_else(|e| panic!("{e}"));
+    }
     // TODO: register custom filters.
     // See https://keats.github.io/tera/docs/#filters
     tera
@@ -74,8 +78,7 @@ fn load_syntax_theme<P: AsRef<Path>>(theme: &str, theme_path: P, output_path: P)
     let css = syntect::html::css_for_theme_with_class_style(theme, html::SYNTECT_CLASSSTYLE)?;
 
     let css_path = output_path.as_ref().join("syntax.css");
-    let mut css_file = File::create(css_path)?;
-    css_file.write_all(css.as_bytes())?;
+    fs::write(css_path, css)?;
 
     Ok(())
 }
@@ -201,7 +204,8 @@ impl Website {
     }
 
     fn tera(&self) -> &Tera {
-        self.tera.get_or_init(|| create_tera(&self.template_path))
+        self.tera
+            .get_or_init(|| create_tera(&self.template_path, self.config.generate_atom_feed))
     }
 
     fn shortcode_manager(&self) -> &ShortcodeManager {
@@ -405,8 +409,7 @@ impl Website {
                     }
                     // 5. Create the index.html file!
                     let output_path = page_dir.join("index.html");
-                    let mut output_file = File::create(&output_path)?;
-                    output_file.write_all(rendered_page.as_bytes())?;
+                    fs::write(&output_path, rendered_page)?;
 
                     logs.push(format!("  WRITE {}", output_path.to_string_lossy()));
 
@@ -473,8 +476,7 @@ impl Website {
             )?;
 
             let index_path = self.output_path.join("index.html");
-            let mut index_file = File::create(&index_path)?;
-            index_file.write_all(rendered_index.as_bytes())?;
+            fs::write(&index_path, rendered_index)?;
 
             println!("WRITE {}", index_path.to_string_lossy());
         }
@@ -486,6 +488,13 @@ impl Website {
 
         // Copy files in static directory
         self.copy_static_files()?;
+
+        if self.config.generate_atom_feed {
+            let rendered_feed = page_bundle.bake_atom_feed(self.tera())?;
+            let feed_path = self.output_path.join("atom.xml");
+            fs::write(&feed_path, rendered_feed)?;
+            println!("WRITE {}", feed_path.display());
+        }
 
         // Save new state file
         if let Some(sm) = &mut self.state_manager {

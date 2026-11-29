@@ -32,6 +32,13 @@ impl PageBundle {
         context.insert("build_time", build_time.unwrap_or_default());
         Ok(tera.render("index.html", &context)?)
     }
+
+    /// like `parbake()`, you should call `sort_pages` first.
+    pub fn bake_atom_feed(&self, tera: &Tera) -> Result<String> {
+        let mut context = Context::new();
+        context.insert("pages", &self.pages);
+        Ok(tera.render("atom.xml", &context)?)
+    }
 }
 
 #[cfg(test)]
