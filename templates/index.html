@@ -5,15 +5,6 @@
 {% block style %}
   <link rel="stylesheet" href="/style.css">
   <style>
-  #image-credit {
-    position: fixed;
-    inset: auto 0 0;
-    padding: 1.5em;
-    color: #ffffffeb;
-    font-size: 0.75rem;
-    line-height: 1rem;
-    text-align: right;
-  }
   .feed svg {
     height: 1cap;
     fill: currentColor;
@@ -24,7 +15,7 @@
 {% block content -%}
 {%- set feed_icon -%}
 <svg viewBox="0 0 6 6" aria-hidden="true"><circle cx="1" cy="5" r="1"/><path d="M0 3a3 3 0 0 1 3 3h1a4 4 0 0 0-4-4z"/><path d="M0 1a5 5 0 0 1 5 5h1a6 6 0 0 0-6-6z"/></svg>
-{%- endset %}
+{%- endset -%}
       <header>
         <div style="display: flex; justify-content: space-between;">
           <p id="title">{{ site.domain }}</p>
@@ -40,9 +31,9 @@
       {%- endfor %}
       </div>
 
-      <div id="image-credit">
-        <p>La Plaza Cultural de Armando Perez community garden in new york city, (c) kevin n. chen 2026</p>
-      </div>
+      <footer>
+        <p>background: la plaza cultural de armando perez community garden, new york city</p>
+      </footer>
 {%- endblock content %}
 {% block comments %}
 <!--

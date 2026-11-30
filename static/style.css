@@ -1,7 +1,7 @@
 :root {
   /* backgrounds */
-  --bg-image-color: #dce8ed;
   --bg-main: #fafbf7;
+  --bg-surface: #dce8ed;
   /* accents */
   --green: #008400;
     --text: #003000;
@@ -23,7 +23,7 @@ html, body {
   -webkit-text-size-adjust: 100%;
   font-size: 16px;
   line-height: 22px;
-  background-color: var(--bg-image-color);
+  background-color: var(--bg-surface);
 }
 
 body {
@@ -77,21 +77,31 @@ header.scrolled {
   transition: border-bottom-color 0.15s ease-out;
 }
 .posts {
-  padding: 1.0rem 1.5rem 1.1rem;
+  padding: 1.5rem 1.5rem;
 }
 .article {
-  padding: 1.45rem 1.5rem 1.9rem;
+  padding: 2.5rem 1.5rem 3.0rem;
 }
 @media (max-width: 480px) {
   header, footer, .posts, .article {
-    padding-left: 1rem;
-    padding-right: 1rem;
+    padding-left: 0.8rem;
+    padding-right: 0.8rem;
   }
 }
 
 /* HEADER */
 header p {
   margin-bottom: 0;
+}
+/* FOOTER */
+footer {
+  font-family: -apple-system, system-ui, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  letter-spacing: -0.005rem;
+  font-size: 0.7rem;
+  line-height: 1rem;
+  text-align: center;
+  padding-top: 0.35rem;
+  padding-bottom: 0.9rem;
 }
 
 /* POST HEADING */
