@@ -218,9 +218,10 @@ pub fn syntax_highlight_code_blocks(document: &NodeRef) {
 
         // dbg!(&language);
 
-        let syntax = ss()
-            .find_syntax_by_token(&language)
-            .unwrap_or_else(|| ss().find_syntax_plain_text());
+        let syntax = ss().find_syntax_by_token(&language).unwrap_or_else(|| {
+            eprintln!("unknown code language \"{language}\"");
+            ss().find_syntax_plain_text()
+        });
 
         let mut html_generator =
             ClassedHTMLGenerator::new_with_class_style(syntax, ss(), SYNTECT_CLASSSTYLE);

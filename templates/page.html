@@ -2,9 +2,11 @@
 {% block url %}{{ slug | urlencode }}/{% endblock url %}
 {% block og_type %}article{% endblock og_type %}
 {% block style %}
-  <link rel="stylesheet" href="/style.css">
-{% if has_code_block %}  <link rel="stylesheet" href="/syntax.css">{% endif -%}
-{% endblock style %}
+{%- if has_code_block %}  <link rel="stylesheet" href="/syntax.css">{% endif -%}
+{%- endblock style %}
+{% block script %}
+  <script src="/photofull.js" defer></script>
+{%- endblock script %}
 {% block content -%}
       <header>
         <div>
@@ -13,7 +15,7 @@
       </header>
 
       <div class="article">
-        <div class="head">
+        <div class="head>
           <h1>{{ title | default(value=slug, boolean=true) }}</h1>
           <p>{% if date %}<time datetime="{{ date }}">{{ date }}</time>{% else %}undated{% endif %}{% if updated %}, <i>updated <time datetime="{{ updated }}">{{ updated }}</time></i>{% endif %}</p>
         </div>
@@ -26,6 +28,4 @@
       <footer>
         <nav aria-label="footer"><p>go: <a href="/">← home</a> ~~ <a href="#">↑ to the top</a></p></nav>
       </footer>
-      <script src="/photofull.js" defer></script>
-      <script src="/scrolled.js" defer></script>
 {%- endblock content %}
