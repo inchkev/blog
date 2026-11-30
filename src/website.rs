@@ -52,6 +52,7 @@ fn create_tera<P: AsRef<Path>>(template_path: P, config: &Config) -> Result<Tera
             "base_url": config.base_url,
             "domain": config.domain,
             "title": config.title,
+            "author": config.author,
             "time_zone": config.time_zone.name(),
             "has_sitemap": config.generate_sitemap,
         }),

@@ -5,6 +5,9 @@ base_url = "https://p.kevin.garden/"
 # (required) Site title.
 title = "p.k.g"
 
+# (required) Site author.
+author = "Kevin N. Chen"
+
 # Time zone. Optional, defaults to UTC0.
 # Must be a valid IANA time zone name / tz identifier / zoneinfo name.
 time_zone = "America/New_York"

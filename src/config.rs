@@ -12,6 +12,7 @@ use url::{Position, Url};
 pub struct Config {
     pub base_url: String,
     pub title: String,
+    pub author: String,
     #[serde(skip)]
     pub domain: String,
     #[serde(default)]
