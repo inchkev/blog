@@ -43,7 +43,7 @@ fn yaml_matter() -> &'static gray_matter::Matter<gray_matter::engine::YAML> {
     &MATTER
 }
 
-fn create_tera<P: AsRef<Path>>(template_path: P, config: &Config) -> Tera {
+fn create_tera<P: AsRef<Path>>(template_path: P, config: &Config) -> Result<Tera> {
     let mut tera = Tera::new();
     // Expose site config globals
     tera.global_context().insert(
@@ -53,32 +53,31 @@ fn create_tera<P: AsRef<Path>>(template_path: P, config: &Config) -> Tera {
             "domain": config.domain,
             "title": config.title,
             "time_zone": config.time_zone.name(),
+            "has_sitemap": config.generate_sitemap,
         }),
     );
     // Register filters before loading templates
     tera.register_filter("date", tera_contrib::dates::date);
     tera.register_filter("urlencode", tera_contrib::urlencode::urlencode);
-    tera.load_from_glob(&template_path.as_ref().join("*.html").to_string_lossy())
-        .unwrap_or_else(|e| panic!("{e}"));
-    // Load templates
-    tera.add_template_file(
-        template_path.as_ref().join("robots.txt"),
-        Some("robots.txt"),
-    )
-    .unwrap_or_else(|e| panic!("{e}"));
+    // Load html templates
+    tera.load_from_glob(&template_path.as_ref().join("*.html").to_string_lossy())?;
     // Load conditional templates
+    if config.generate_robots_txt {
+        tera.add_template_file(
+            template_path.as_ref().join("robots.txt"),
+            Some("robots.txt"),
+        )?;
+    }
     if config.generate_sitemap {
         tera.add_template_file(
             template_path.as_ref().join("sitemap.xml"),
             Some("sitemap.xml"),
-        )
-        .unwrap_or_else(|e| panic!("{e}"));
+        )?;
     }
     if config.generate_atom_feed {
-        tera.add_template_file(template_path.as_ref().join("atom.xml"), Some("atom.xml"))
-            .unwrap_or_else(|e| panic!("{e}"));
+        tera.add_template_file(template_path.as_ref().join("atom.xml"), Some("atom.xml"))?;
     }
-    tera
+    Ok(tera)
 }
 
 fn markdown_options() -> markdown::Options {
@@ -208,7 +207,7 @@ pub struct Website {
     theme_path: PathBuf,
     state_manager: Option<StateManager>,
     shortcode_manager: OnceCell<ShortcodeManager>,
-    tera: OnceCell<Tera>,
+    tera: Tera,
     config: Config,
     #[allow(dead_code)]
     args: Args,
@@ -229,6 +228,7 @@ impl Website {
         let theme_path = base_path.join(THEME_DIR);
 
         let config = Config::from_file(config_path)?;
+        let tera = create_tera(&template_path, &config)?;
         let state_manager = if args.fresh {
             println!("Ignoring state cache...");
             None
@@ -245,7 +245,7 @@ impl Website {
             theme_path,
             state_manager,
             shortcode_manager: OnceCell::new(),
-            tera: OnceCell::new(),
+            tera,
             config,
             args,
         })
@@ -253,11 +253,6 @@ impl Website {
 
     pub fn time_zone(&self) -> Tz {
         self.config.time_zone
-    }
-
-    fn tera(&self) -> &Tera {
-        self.tera
-            .get_or_init(|| create_tera(&self.template_path, &self.config))
     }
 
     fn shortcode_manager(&self) -> &ShortcodeManager {
@@ -407,7 +402,7 @@ impl Website {
         // - delete stale files in page dir
         // - collect logs and results
 
-        let tera = self.tera();
+        let tera = &self.tera;
         let shortcode_manager = self.shortcode_manager();
 
         let page_build_results: Vec<(Page, Vec<String>)> = page_jobs
@@ -529,7 +524,7 @@ impl Website {
             true
         };
         if should_rebuild_index {
-            let rendered_index = page_bundle.parbake(self.tera(), build_time)?;
+            let rendered_index = page_bundle.parbake(&self.tera, build_time)?;
             let (rendered_index, _) = postprocess_html(
                 rendered_index,
                 &self.output_path,
@@ -551,25 +546,23 @@ impl Website {
         // Copy files in static directory
         self.copy_static_files()?;
 
-        let mut robots_context = Context::new();
-        robots_context.insert("generate_sitemap", &self.config.generate_sitemap);
-        let rendered_robots = self.tera().render("robots.txt", &robots_context)?;
-        let robots_path = self.output_path.join("robots.txt");
-        fs::write(&robots_path, rendered_robots)?;
-        println!("WRITE {}", robots_path.display());
-
+        if self.config.generate_robots_txt {
+            let rendered_robots_txt = self.tera.render("robots.txt", &Context::new())?;
+            let robots_txt_path = self.output_path.join("robots.txt");
+            fs::write(&robots_txt_path, rendered_robots_txt)?;
+            println!("WRITE {}", robots_txt_path.display());
+        }
         if self.config.generate_sitemap {
-            let rendered_sitemap = page_bundle.bake_sitemap(self.tera())?;
+            let rendered_sitemap = page_bundle.bake_sitemap(&self.tera)?;
             let sitemap_path = self.output_path.join("sitemap.xml");
             fs::write(&sitemap_path, rendered_sitemap)?;
             println!("WRITE {}", sitemap_path.display());
         }
-
         if self.config.generate_atom_feed {
-            let rendered_feed = page_bundle.bake_atom_feed(self.tera())?;
-            let feed_path = self.output_path.join("atom.xml");
-            fs::write(&feed_path, rendered_feed)?;
-            println!("WRITE {}", feed_path.display());
+            let rendered_atom_feed = page_bundle.bake_atom_feed(&self.tera)?;
+            let atom_feed_path = self.output_path.join("atom.xml");
+            fs::write(&atom_feed_path, rendered_atom_feed)?;
+            println!("WRITE {}", atom_feed_path.display());
         }
 
         // Save new state file
@@ -585,7 +578,7 @@ impl Website {
     fn bake_404(&self) -> Result<()> {
         let mut context = Context::new();
         context.insert("title", "404");
-        let rendered = match self.tera().render("404.html", &context) {
+        let rendered = match self.tera.render("404.html", &context) {
             Ok(r) => r,
             Err(e) => {
                 if matches!(e.kind(), tera::ErrorKind::TemplateNotFound(_)) {

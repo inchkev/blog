@@ -1,5 +1,6 @@
-# (required) Site URL, with scheme and without a trailing slash.
-base_url = "https://p.kevin.garden"
+# (required) The absolute URL of the published site including the protocol,
+# host, path, and a trailing slash.
+base_url = "https://p.kevin.garden/"
 
 # (required) Site title.
 title = "p.k.g"
@@ -16,6 +17,9 @@ include_drafts = false
 
 # When set to "true", pretty-prints the JSON string in state-cache.json.
 pretty_print_state_cache = false
+
+# When set to "true", generates a robots.txt at /robots.txt.
+generate_robots_txt = true
 
 # When set to "true", generates a sitemap at /sitemap.xml.
 generate_sitemap = true

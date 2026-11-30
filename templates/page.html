@@ -1,5 +1,5 @@
 {% extends "header.html" %}
-{% block url %}/{{ slug | urlencode }}/{% endblock url %}
+{% block url %}{{ slug | urlencode }}/{% endblock url %}
 {% block og_type %}article{% endblock og_type %}
 {% block style %}
   <link rel="stylesheet" href="/style.css">

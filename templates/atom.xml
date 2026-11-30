@@ -9,9 +9,9 @@
 {%- endif %}{% endfor %}
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   <title>{{ site.title }}</title>
-  <id>{{ site.base_url }}/</id>
-  <link type="text/html" href="{{ site.base_url }}/"/>
-  <link rel="self" type="application/atom+xml" href="{{ site.base_url }}/atom.xml"/>
+  <id>{{ site.base_url }}</id>
+  <link type="text/html" href="{{ site.base_url }}"/>
+  <link rel="self" type="application/atom+xml" href="{{ site.base_url }}atom.xml"/>
   <updated>{{ feed_updated | date(format=rfc3339, timezone=site.time_zone) }}</updated>
   <author><name>Kevin N. Chen</name></author>
   <generator uri="https://github.com/inchkev/blog">custom :)</generator>
@@ -19,7 +19,7 @@
   <entry>
     <title>{{ page.title | default(value=page.slug, boolean=true) }}</title>
     <id>tag:{{ site.domain }},{{ page.date }}:{{ page.slug | urlencode }}</id>
-    <link type="text/html" href="{{ site.base_url }}/{{ page.slug | urlencode }}/"/>
+    <link type="text/html" href="{{ site.base_url }}{{ page.slug | urlencode }}/"/>
     <published>{{ page.date | date(format=rfc3339, timezone=site.time_zone) }}</published>
     <updated>{{ page.updated | default(value=page.date, boolean=true) | date(format=rfc3339, timezone=site.time_zone) }}</updated>
     {%- if page.description %}
