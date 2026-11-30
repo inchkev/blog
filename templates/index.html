@@ -4,10 +4,25 @@
 {%- endblock meta %}
 {% block style %}
   <style>
+  header h1 {
+    display: inline;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    text-wrap: wrap;
+  }
   .feed svg {
     height: 1cap;
     fill: currentColor;
     overflow: visible;
+  }
+  .posts ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .post:last-child {
+    margin-bottom: 0;
   }
   </style>
 {%- endblock style %}
@@ -17,17 +32,19 @@
 {%- endset -%}
       <header>
         <div style="display: flex; justify-content: space-between;">
-          <p id="title">{{ site.domain }}</p>
-          <p>kevin’s blog <a class="feed" href="/atom.xml" aria-label="Atom feed">{{ feed_icon }}</a></p>
+          <p id="path">{{ site.domain }}</p>
+          <div><h1>kevin’s blog</h1> <a class="feed" href="/atom.xml" aria-label="Atom feed">{{ feed_icon }}</a></div>
         </div>
       </header>
 
       <div class="posts">
-      {%- for page in pages %}
-        <p class="post">
+      <ul>
+        {%- for page in pages %}
+        <li class="post">
           <a href="{{ page.slug | urlencode }}/">{% if page.date %}<time datetime="{{ page.date }}">{{ page.date }}</time>{% else %}undated{% endif %} -- {{ page.title | default(value=page.slug, boolean=true) }}</a>
-        </p>
-      {%- endfor %}
+        </li>
+        {%- endfor %}
+      </ul>
       </div>
 
       <footer>
