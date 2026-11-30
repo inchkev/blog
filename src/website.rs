@@ -43,27 +43,38 @@ fn yaml_matter() -> &'static gray_matter::Matter<gray_matter::engine::YAML> {
     &MATTER
 }
 
-fn create_tera<P: AsRef<Path>>(
-    template_path: P,
-    time_zone: Tz,
-    generate_sitemap: bool,
-    generate_atom_feed: bool,
-) -> Tera {
+fn create_tera<P: AsRef<Path>>(template_path: P, config: &Config) -> Tera {
     let mut tera = Tera::new();
-    tera.global_context().insert("time_zone", time_zone.name());
+    // Expose site config globals
+    tera.global_context().insert(
+        "site",
+        &serde_json::json!({
+            "base_url": config.base_url,
+            "domain": config.domain,
+            "title": config.title,
+            "time_zone": config.time_zone.name(),
+        }),
+    );
     // Register filters before loading templates
     tera.register_filter("date", tera_contrib::dates::date);
     tera.register_filter("urlencode", tera_contrib::urlencode::urlencode);
     tera.load_from_glob(&template_path.as_ref().join("*.html").to_string_lossy())
         .unwrap_or_else(|e| panic!("{e}"));
-    if generate_sitemap {
+    // Load templates
+    tera.add_template_file(
+        template_path.as_ref().join("robots.txt"),
+        Some("robots.txt"),
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+    // Load conditional templates
+    if config.generate_sitemap {
         tera.add_template_file(
             template_path.as_ref().join("sitemap.xml"),
             Some("sitemap.xml"),
         )
         .unwrap_or_else(|e| panic!("{e}"));
     }
-    if generate_atom_feed {
+    if config.generate_atom_feed {
         tera.add_template_file(template_path.as_ref().join("atom.xml"), Some("atom.xml"))
             .unwrap_or_else(|e| panic!("{e}"));
     }
@@ -245,14 +256,8 @@ impl Website {
     }
 
     fn tera(&self) -> &Tera {
-        self.tera.get_or_init(|| {
-            create_tera(
-                &self.template_path,
-                self.config.time_zone,
-                self.config.generate_sitemap,
-                self.config.generate_atom_feed,
-            )
-        })
+        self.tera
+            .get_or_init(|| create_tera(&self.template_path, &self.config))
     }
 
     fn shortcode_manager(&self) -> &ShortcodeManager {
@@ -545,6 +550,13 @@ impl Website {
 
         // Copy files in static directory
         self.copy_static_files()?;
+
+        let mut robots_context = Context::new();
+        robots_context.insert("generate_sitemap", &self.config.generate_sitemap);
+        let rendered_robots = self.tera().render("robots.txt", &robots_context)?;
+        let robots_path = self.output_path.join("robots.txt");
+        fs::write(&robots_path, rendered_robots)?;
+        println!("WRITE {}", robots_path.display());
 
         if self.config.generate_sitemap {
             let rendered_sitemap = page_bundle.bake_sitemap(self.tera())?;

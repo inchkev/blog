@@ -1,0 +1,3 @@
+User-agent: *
+{% if generate_sitemap %}Sitemap: {{ site.base_url }}/sitemap.xml
+{% endif %}
