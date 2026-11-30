@@ -12,9 +12,6 @@ author = "Kevin N. Chen"
 # Must be a valid IANA time zone name / tz identifier / zoneinfo name.
 time_zone = "America/New_York"
 
-# When set to "true", static css files are minified.
-minify_css = true
-
 # When set to "true", generates draft pages as well.
 include_drafts = false
 
@@ -22,10 +19,15 @@ include_drafts = false
 pretty_print_state_cache = false
 
 # When set to "true", generates a robots.txt at /robots.txt.
-generate_robots_txt = true
+enable_robots_txt = true
 
 # When set to "true", generates a sitemap at /sitemap.xml.
 generate_sitemap = true
 
 # When set to "true", generates an Atom feed at /atom.xml.
 generate_atom_feed = true
+
+# When set to "true", minifies static files of that file type.
+[minify]
+js = true
+css = true

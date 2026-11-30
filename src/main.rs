@@ -7,6 +7,7 @@ use clap::Parser;
 mod checksum;
 mod config;
 mod html;
+mod minify;
 mod page;
 mod page_bundle;
 mod shortcode;

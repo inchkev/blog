@@ -6,12 +6,11 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 use std::{fs, io};
 
-use anyhow::{anyhow, Context as _, Result};
+use anyhow::{Context as _, Result};
 use chrono_tz::Tz;
 use glob::glob;
 use gray_matter::ParsedEntity;
 use kuchikiki::traits::TendrilSink;
-use lightningcss::stylesheet::{MinifyOptions, ParserOptions, PrinterOptions, StyleSheet};
 use markdown::{CompileOptions, ParseOptions};
 use rayon::prelude::*;
 use regex::Regex;
@@ -19,6 +18,7 @@ use tera::{Context, Tera};
 
 use crate::checksum::Checksum;
 use crate::config::Config;
+use crate::minify::maybe_write_minified;
 use crate::page::{Page, PageFrontMatter};
 use crate::page_bundle::PageBundle;
 use crate::shortcode::ShortcodeManager;
@@ -63,7 +63,7 @@ fn create_tera<P: AsRef<Path>>(template_path: P, config: &Config) -> Result<Tera
     // Load html templates
     tera.load_from_glob(&template_path.as_ref().join("*.html").to_string_lossy())?;
     // Load conditional templates
-    if config.generate_robots_txt {
+    if config.enable_robots_txt {
         tera.add_template_file(
             template_path.as_ref().join("robots.txt"),
             Some("robots.txt"),
@@ -107,27 +107,6 @@ fn load_syntax_theme<P: AsRef<Path>>(theme: &str, theme_path: P, output_path: P)
     let css_path = output_path.as_ref().join("syntax.css");
     fs::write(css_path, css)?;
 
-    Ok(())
-}
-
-fn write_minified_css(src: &Path, dest: &Path) -> Result<()> {
-    let contents = fs::read_to_string(src)?;
-    let mut stylesheet = StyleSheet::parse(
-        &contents,
-        ParserOptions {
-            filename: src.display().to_string(),
-            ..ParserOptions::default()
-        },
-    )
-    .map_err(|e| anyhow!("{e}"))?;
-    stylesheet.minify(MinifyOptions::default())?;
-    let code = stylesheet
-        .to_css(PrinterOptions {
-            minify: true,
-            ..PrinterOptions::default()
-        })?
-        .code;
-    fs::write(dest, code)?;
     Ok(())
 }
 
@@ -547,7 +526,7 @@ impl Website {
         // Copy files in static directory
         self.copy_static_files()?;
 
-        if self.config.generate_robots_txt {
+        if self.config.enable_robots_txt {
             let rendered_robots_txt = self.tera.render("robots.txt", &Context::new())?;
             let robots_txt_path = self.output_path.join("robots.txt");
             fs::write(&robots_txt_path, rendered_robots_txt)?;
@@ -684,6 +663,9 @@ impl Website {
 
             if file_type.is_file() {
                 // Copy regular file (overwrites existing)
+                // TODO: changing minify js/css options in the config
+                // doesn't properly invalidate the state cache, you have to
+                // manually run with --fresh afterwards. fix this
                 let has_changed = match &mut self.state_manager {
                     Some(sm) => sm.fast_set_next_static_file_state_and_check_if_changed(
                         &entry_path,
@@ -691,45 +673,36 @@ impl Website {
                     )?,
                     None => true,
                 };
-                // TODO: toggling minify_css in the config does not invalidate
-                // unchanged .css files, you then have to run w/ --fresh. fix this
                 if !has_changed {
                     continue;
                 }
-                let should_copy = if self.config.minify_css
-                    && entry_path
-                        .extension()
-                        .is_some_and(|ext| ext.eq_ignore_ascii_case("css"))
-                {
-                    match write_minified_css(&entry_path, &dest_path) {
-                        Ok(()) => {
+                let should_copy =
+                    match maybe_write_minified(&self.config.minify, &entry_path, &dest_path) {
+                        Some(Ok(())) => {
                             println!("COPY [static file] {} (MINIFIED)", dest_path.display());
                             false
                         }
-                        Err(e) => {
+                        Some(Err(e)) => {
                             eprintln!(
                                 "cannot minify {}, copying instead: {e}",
                                 entry_path.display()
                             );
                             true
                         }
-                    }
-                } else {
-                    true
-                };
-                if !should_copy {
-                    continue;
-                }
-                match fs::copy(&entry_path, &dest_path) {
-                    Ok(_) => {
-                        println!("COPY [static file] {}", dest_path.display());
-                    }
-                    Err(e) => {
-                        eprintln!(
-                            "cannot copy {} to {}: {e}",
-                            entry_path.display(),
-                            dest_path.display()
-                        );
+                        None => true,
+                    };
+                if should_copy {
+                    match fs::copy(&entry_path, &dest_path) {
+                        Ok(_) => {
+                            println!("COPY [static file] {}", dest_path.display());
+                        }
+                        Err(e) => {
+                            eprintln!(
+                                "cannot copy {} to {}: {e}",
+                                entry_path.display(),
+                                dest_path.display()
+                            );
+                        }
                     }
                 }
             } else if file_type.is_dir() {

@@ -18,17 +18,26 @@ pub struct Config {
     #[serde(default)]
     pub time_zone: Tz,
     #[serde(default)]
-    pub minify_css: bool,
-    #[serde(default)]
     pub include_drafts: bool,
     #[serde(default)]
     pub pretty_print_state_cache: bool,
     #[serde(default)]
-    pub generate_robots_txt: bool,
+    pub enable_robots_txt: bool,
     #[serde(default)]
     pub generate_sitemap: bool,
     #[serde(default)]
     pub generate_atom_feed: bool,
+    #[serde(default)]
+    pub minify: MinifyConfig,
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MinifyConfig {
+    #[serde(default)]
+    pub js: bool,
+    #[serde(default)]
+    pub css: bool,
 }
 
 impl Config {
