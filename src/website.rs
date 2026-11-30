@@ -121,10 +121,10 @@ fn markdown_to_body_html(markdown: &str, options: &markdown::Options) -> (String
     html::add_id_to_headings(&html_document);
 
     // Get just what's inside the <body> tag
-    let body_content = html::get_body_children_of_document(&html_document)
+    let body_content: String = html::get_body_children_of_document(&html_document)
         .map(|nr| nr.to_string())
         .collect();
-    (body_content, has_code_blocks)
+    (body_content.trim().to_owned(), has_code_blocks)
 }
 
 /// - copy referenced images to output directory
