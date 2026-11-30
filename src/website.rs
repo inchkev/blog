@@ -42,13 +42,26 @@ fn yaml_matter() -> &'static gray_matter::Matter<gray_matter::engine::YAML> {
     &MATTER
 }
 
-fn create_tera<P: AsRef<Path>>(template_path: P, time_zone: Tz, generate_atom_feed: bool) -> Tera {
+fn create_tera<P: AsRef<Path>>(
+    template_path: P,
+    time_zone: Tz,
+    generate_sitemap: bool,
+    generate_atom_feed: bool,
+) -> Tera {
     let mut tera = Tera::new();
     tera.global_context().insert("time_zone", time_zone.name());
     // Register filters before loading templates
     tera.register_filter("date", tera_contrib::dates::date);
+    tera.register_filter("urlencode", tera_contrib::urlencode::urlencode);
     tera.load_from_glob(&template_path.as_ref().join("*.html").to_string_lossy())
         .unwrap_or_else(|e| panic!("{e}"));
+    if generate_sitemap {
+        tera.add_template_file(
+            template_path.as_ref().join("sitemap.xml"),
+            Some("sitemap.xml"),
+        )
+        .unwrap_or_else(|e| panic!("{e}"));
+    }
     if generate_atom_feed {
         tera.add_template_file(template_path.as_ref().join("atom.xml"), Some("atom.xml"))
             .unwrap_or_else(|e| panic!("{e}"));
@@ -235,6 +248,7 @@ impl Website {
             create_tera(
                 &self.template_path,
                 self.config.time_zone,
+                self.config.generate_sitemap,
                 self.config.generate_atom_feed,
             )
         })
@@ -522,6 +536,13 @@ impl Website {
 
         // Copy files in static directory
         self.copy_static_files()?;
+
+        if self.config.generate_sitemap {
+            let rendered_sitemap = page_bundle.bake_sitemap(self.tera())?;
+            let sitemap_path = self.output_path.join("sitemap.xml");
+            fs::write(&sitemap_path, rendered_sitemap)?;
+            println!("WRITE {}", sitemap_path.display());
+        }
 
         if self.config.generate_atom_feed {
             let rendered_feed = page_bundle.bake_atom_feed(self.tera())?;

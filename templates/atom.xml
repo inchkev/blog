@@ -20,8 +20,8 @@
   {%- for page in pages %}{% if page.date %}
   <entry>
     <title>{{ page.title | default(value=page.slug, boolean=true) }}</title>
-    <id>tag:{{ domain }},{{ page.date }}:{{ page.slug }}</id>
-    <link type="text/html" href="{{ base_url }}/{{ page.slug }}/"/>
+    <id>tag:{{ domain }},{{ page.date }}:{{ page.slug | urlencode }}</id>
+    <link type="text/html" href="{{ base_url }}/{{ page.slug | urlencode }}/"/>
     <published>{{ page.date | date(format=rfc3339, timezone=time_zone) }}</published>
     <updated>{{ page.updated | default(value=page.date, boolean=true) | date(format=rfc3339, timezone=time_zone) }}</updated>
     {%- if page.description %}

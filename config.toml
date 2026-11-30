@@ -11,5 +11,8 @@ include_drafts = false
 # When set to "true", pretty-prints the JSON string in state-cache.json.
 pretty_print_state_cache = false
 
+# When set to "true", generates a sitemap at /sitemap.xml.
+generate_sitemap = true
+
 # When set to "true", generates an Atom feed at /atom.xml.
 generate_atom_feed = true

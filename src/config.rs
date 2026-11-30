@@ -13,6 +13,7 @@ pub struct Config {
     pub minify_css: bool,
     pub include_drafts: bool,
     pub pretty_print_state_cache: bool,
+    pub generate_sitemap: bool,
     pub generate_atom_feed: bool,
 }
 

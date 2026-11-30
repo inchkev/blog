@@ -1,0 +1,2 @@
+User-agent: *
+Sitemap: https://p.kevin.garden/sitemap.xml

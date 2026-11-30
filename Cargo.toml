@@ -27,7 +27,7 @@ sha2 = "0.11.2"
 slug_intl = "1.0.0"
 syntect = "5.3.0"
 tera = { version = "2.4.0", features = ["glob_fs"] }
-tera-contrib = { version = "0.3.0", default-features = false, features = ["date"] }
+tera-contrib = { version = "0.3.0", default-features = false, features = ["date", "urlencode"] }
 toml = "1.2.3"
 
 [lints.clippy]

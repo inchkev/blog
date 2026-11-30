@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+{%- set base_url = "https://p.kevin.garden" %}
+{%- set site_updated = "" %}
+{%- for page in pages %}{% if page.date %}
+  {%- set page_updated = page.updated | default(value=page.date, boolean=true) %}
+  {%- if page_updated > site_updated %}
+    {%- set_global site_updated = page_updated %}
+  {%- endif %}
+{%- endif %}{% endfor %}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>{{ base_url }}/</loc>
+    {%- if site_updated %}
+    <lastmod>{{ site_updated }}</lastmod>
+    {%- endif %}
+    <changefreq>monthly</changefreq>
+  </url>
+  {%- for page in pages %}
+  <url>
+    <loc>{{ base_url }}/{{ page.slug | urlencode }}/</loc>
+    {%- if page.date %}
+    <lastmod>{{ page.updated | default(value=page.date, boolean=true) }}</lastmod>
+    {%- endif %}
+  </url>
+  {%- endfor %}
+</urlset>

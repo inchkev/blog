@@ -32,6 +32,12 @@ impl PageBundle {
         Ok(tera.render("index.html", &context)?)
     }
 
+    pub fn bake_sitemap(&self, tera: &Tera) -> Result<String> {
+        let mut context = Context::new();
+        context.insert("pages", &self.pages);
+        Ok(tera.render("sitemap.xml", &context)?)
+    }
+
     /// like `parbake()`, you should call `sort_pages` first.
     pub fn bake_atom_feed(&self, tera: &Tera) -> Result<String> {
         let mut context = Context::new();
