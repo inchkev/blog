@@ -1,5 +1,12 @@
-{%- set full_title -%}{% if title %}{{ title }} - {% endif %}{{ site.title }}{%- endset -%}
-{%- set description %}{{ description | default(value=full_title) }}{%- endset -%}
+{%- set full_title -%}
+  {%- if title -%}
+    {{- title ~ " - " -}}
+  {%- elif slug -%}
+    {{- slug ~ " - " -}}
+  {%- endif -%}
+  {{- site.title -}}
+{%- endset -%}
+{%- set description %}{{ description | default(value=full_title, boolean=true) }}{%- endset -%}
 {%- set canonical_url -%}{{ site.base_url }}{% block url %}{% endblock url %}{%- endset -%}
 <!DOCTYPE html>
 <html lang="en" prefix="og: https://ogp.me/ns#">
@@ -33,5 +40,5 @@
     </div>
   </main>
 </body>
-{% block misc %}{% endblock misc %}
+{%- block misc %}{% endblock misc %}
 </html>

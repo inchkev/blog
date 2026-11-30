@@ -217,8 +217,6 @@ impl StateManager {
     }
 
     /// Write to state file and commit changes.
-    ///
-    /// Skips writing if nothing changed.
     pub fn write_state_file_and_commit(&mut self, pretty_print: bool) -> Result<()> {
         let data = if pretty_print {
             serde_json::to_string_pretty(&self.next)?
