@@ -1,5 +1,6 @@
 use std::cell::OnceCell;
-use std::collections::HashSet;
+use std::collections::hash_map::Entry;
+use std::collections::{HashMap, HashSet};
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -299,7 +300,7 @@ impl Website {
         // - decide whether or not it needs to be rebuilt
 
         let mut page_jobs = Vec::new();
-        let mut seen_page_slugs = HashSet::new();
+        let mut seen_page_slugs = HashMap::new();
 
         for path in glob(self.content_path.join("*.md").to_string_lossy().as_ref())?
             .filter_map(std::result::Result::ok)
@@ -347,12 +348,18 @@ impl Website {
                 }
             };
             let page_slug = page.slug();
-            if !seen_page_slugs.insert(page_slug.to_string()) {
-                eprintln!(
-                    "cannot build {}:\nslug \"{page_slug}\" is already in use by another page",
-                    path.display(),
-                );
-                continue;
+            match seen_page_slugs.entry(caseless::default_case_fold_str(page_slug)) {
+                Entry::Occupied(other) => {
+                    eprintln!(
+                        "cannot build {}:\nslug \"{page_slug}\" conflicts with slug \"{}\" of another page",
+                        path.display(),
+                        other.get(),
+                    );
+                    continue;
+                }
+                Entry::Vacant(entry) => {
+                    entry.insert(page_slug.to_string());
+                }
             }
 
             let file_checksum = Checksum::from_data(&file_contents);
@@ -373,6 +380,20 @@ impl Website {
                 page,
                 content: parsed_file.content,
             });
+        }
+
+        // Delete stale page directories
+        // Run before Phase 2: if a slug changes only in case, the old and new
+        // slugs could be the same directory on a case-insensitive file system.
+        if let Some(sm) = &self.state_manager {
+            for slug in &sm.get_slugs_to_delete() {
+                let delete_path = self.output_path.join(slug);
+                if let Err(e) = fs::remove_dir_all(&delete_path) {
+                    eprintln!("cannot delete dir {}/:\n{e}", delete_path.to_string_lossy());
+                    continue;
+                }
+                println!("DELETE {}/", delete_path.to_string_lossy());
+            }
         }
 
         // Phase 2 (parallel):
@@ -490,18 +511,6 @@ impl Website {
             page_bundle.add_page(page);
             for l in &logs {
                 println!("{l}");
-            }
-        }
-
-        // Delete stale page directories
-        if let Some(sm) = &self.state_manager {
-            for slug in &sm.get_slugs_to_delete() {
-                let delete_path = self.output_path.join(slug);
-                if let Err(e) = fs::remove_dir_all(&delete_path) {
-                    eprintln!("cannot delete dir {}/:\n{e}", delete_path.to_string_lossy());
-                    continue;
-                }
-                println!("DELETE {}/", delete_path.to_string_lossy());
             }
         }
 

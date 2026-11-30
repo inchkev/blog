@@ -55,13 +55,17 @@ impl Page {
         front_matter: PageFrontMatter,
         file_path: P,
     ) -> Result<Self> {
-        let slug = {
+        let raw_slug = {
             if let Some(slug) = front_matter.slug() {
                 slug.to_owned()
             } else {
                 try_get_slug_from_path(file_path).ok_or(anyhow!("No slug found"))?
             }
         };
+        let slug = slug_intl::slugify(&raw_slug);
+        if slug.is_empty() {
+            return Err(anyhow!("slug \"{raw_slug}\" is empty after normalization"));
+        }
         Ok(Self {
             slug: slug.into(),
             content: None,
