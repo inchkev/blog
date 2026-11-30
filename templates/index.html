@@ -6,28 +6,29 @@
   <link rel="stylesheet" href="/style.css">
   <style>
   #image-credit {
+    position: fixed;
+    inset: auto 0 0;
+    padding: 1.5em;
     color: #ffffffeb;
     font-size: 0.75rem;
     line-height: 1rem;
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    display: flex;
-    justify-content: flex-end;
-  }
-  #image-credit p {
-    padding: 1.5em;
-    margin: 0;
     text-align: right;
   }
-</style>
+  .feed svg {
+    height: 1cap;
+    fill: currentColor;
+    overflow: visible;
+  }
+  </style>
 {% endblock style %}
 {% block content -%}
+{%- set feed_icon -%}
+<svg viewBox="0 0 6 6" aria-hidden="true"><circle cx="1" cy="5" r="1"/><path d="M0 3a3 3 0 0 1 3 3h1a4 4 0 0 0-4-4z"/><path d="M0 1a5 5 0 0 1 5 5h1a6 6 0 0 0-6-6z"/></svg>
+{%- endset %}
       <header>
         <div style="display: flex; justify-content: space-between;">
           <p id="title">{{ site.domain }}</p>
-          <p>kevin’s blog</p>
+          <p>kevin’s blog <a class="feed" href="/atom.xml" aria-label="Atom feed">{{ feed_icon }}</a></p>
         </div>
       </header>
 
@@ -57,6 +58,15 @@
     - https://nezu.world/blog
     - https://quartzmother.neocities.org
     - https://ribo.zone/free/layouts/
+
+  attributions
+    - feed icon: modified from
+      https://commons.wikimedia.org/wiki/File:Generic_Feed-icon.svg
+      (c) 2010 Jahoe, after Feed-icon.svg by the Mozilla Foundation.
+      taken under GPL-2.0-or-later and distributed here under GPLv3,
+      without warranty. see LICENSE at the source link above.
+      changes (2026-11-29): removed the background, recolored,
+      cropped and translated the viewBox.
 
 -->
 {% endblock comments %}
