@@ -23,7 +23,7 @@ pub struct Args {
 }
 
 /// File patterns that trigger a full site rebuild when any matching file changes.
-pub static FULL_REBUILD_GLOBS: &[&str] = &["templates/**/*.html", "src/*.rs"];
+pub static FULL_REBUILD_GLOBS: &[&str] = &["config.toml", "templates/**/*.html", "src/*.rs"];
 
 fn main() -> Result<()> {
     let args = Args::parse();
@@ -40,4 +40,3 @@ fn main() -> Result<()> {
 
 // todos:
 // - sitemap.xml
-// - datetime parsing and filters

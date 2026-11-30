@@ -5,11 +5,12 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 use std::{fs, io};
 
-use anyhow::{Context as _, Result};
+use anyhow::{anyhow, Context as _, Result};
 use chrono_tz::Tz;
 use glob::glob;
 use gray_matter::ParsedEntity;
 use kuchikiki::traits::TendrilSink;
+use lightningcss::stylesheet::{MinifyOptions, ParserOptions, PrinterOptions, StyleSheet};
 use markdown::{CompileOptions, ParseOptions};
 use rayon::prelude::*;
 use regex::Regex;
@@ -81,6 +82,27 @@ fn load_syntax_theme<P: AsRef<Path>>(theme: &str, theme_path: P, output_path: P)
     let css_path = output_path.as_ref().join("syntax.css");
     fs::write(css_path, css)?;
 
+    Ok(())
+}
+
+fn write_minified_css(src: &Path, dest: &Path) -> Result<()> {
+    let contents = fs::read_to_string(src)?;
+    let mut stylesheet = StyleSheet::parse(
+        &contents,
+        ParserOptions {
+            filename: src.display().to_string(),
+            ..ParserOptions::default()
+        },
+    )
+    .map_err(|e| anyhow!("{e}"))?;
+    stylesheet.minify(MinifyOptions::default())?;
+    let code = stylesheet
+        .to_css(PrinterOptions {
+            minify: true,
+            ..PrinterOptions::default()
+        })?
+        .code;
+    fs::write(dest, code)?;
     Ok(())
 }
 
@@ -633,7 +655,33 @@ impl Website {
                     )?,
                     None => true,
                 };
+                // TODO: toggling minify_css in the config does not invalidate
+                // unchanged .css files, you then have to run w/ --fresh. fix this
                 if !has_changed {
+                    continue;
+                }
+                let should_copy = if self.config.minify_css
+                    && entry_path
+                        .extension()
+                        .is_some_and(|ext| ext.eq_ignore_ascii_case("css"))
+                {
+                    match write_minified_css(&entry_path, &dest_path) {
+                        Ok(()) => {
+                            println!("COPY [static file] {} (MINIFIED)", dest_path.display());
+                            false
+                        }
+                        Err(e) => {
+                            eprintln!(
+                                "cannot minify {}, copying instead: {e}",
+                                entry_path.display()
+                            );
+                            true
+                        }
+                    }
+                } else {
+                    true
+                };
+                if !should_copy {
                     continue;
                 }
                 match fs::copy(&entry_path, &dest_path) {
