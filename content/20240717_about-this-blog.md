@@ -12,6 +12,8 @@ I will really do anything but write. Two months ago I wanted to start a blog to 
 
 Copyright 2024–2026 Kevin N. Chen <3
 
+https://kevin.garden/notes/20260102.md
+
 I designed and built this website. I designed and built the static site generator that generates this website. Both are published in one GitHub repository at [github.com/inchkev/blog](https://github.com/inchkev/blog).
 
 The text and `mono text` of this website is set in [CMU Concrete and CMU Typewriter](https://cm-unicode.sourceforge.io/), respectively. They are Alexey Kryukov’s Unicode distributions of Donald Knuth’s [Concrete Roman](https://en.wikipedia.org/wiki/Concrete_Roman) and Computer Modern Typewriter. They are both open source under the [SIL Open Font License](https://openfontlicense.org/).
