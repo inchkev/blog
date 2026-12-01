@@ -1,3 +1,3 @@
 {% component swatch(color: string, class: string = None, style: string = None) -%}
-<span class="swatch{% if class %} {{ class }}{% endif %}" style="background-color: {{ color }};{% if style %} {{ style }}{% endif %}" role="img" aria-label="{{ color }}"></span>
+<span class="swatch{% if class %} {{ class }}{% endif %}" style="background-color: {{ color }};{% if style %} {{ style }}{% endif %}" role="img" aria-label="{{ color }}">{{ color }}</span>
 {%- endcomponent swatch %}
