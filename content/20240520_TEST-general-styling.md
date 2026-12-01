@@ -1,5 +1,5 @@
 ---
-title: Test
+title: "[TEST] General styling"
 description: Description
 date: 2024-05-20
 draft: true
