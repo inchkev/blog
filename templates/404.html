@@ -4,16 +4,16 @@
   <meta name="robots" content="noindex">
 {%- endblock meta %}
 {% block content -%}
-      <header>
-        <div>
-          <p id="path"><a href="/">{{ site.domain }}</a>/404</p>
-        </div>
-      </header>
+    <header class="header">
+      <nav aria-label="breadcrumb"><p id="path"><a href="/">{{ site.domain }}</a>/404</p></nav>
+    </header>
 
+    <main>
       <div class="article">
-        <div class="head">
+        <header class="post-header">
           <h1>Page not found</h1>
-        </div>
+        </header>
         <p>this file either doesn't exist, or once existed but was since renamed, moved, or deleted.</p>
       </div>
+    </main>
 {%- endblock content %}

@@ -58,13 +58,13 @@ body {
   max-width: 45rem;
   margin: 0.5em;
 }
-header, footer, .posts, .article {
+.header, .footer, .posts, .article {
   background-color: var(--bg-main);
 }
-header, footer {
+.header, .footer {
   padding: 0.7rem 1.5rem 0.2rem;
 }
-header {
+.header {
   border-top: 3px solid var(--green);
   position: sticky;
   top: -0.7rem;
@@ -72,7 +72,7 @@ header {
   border-bottom: 1px dashed transparent;
   transition: border-bottom-color 0.10s ease-in;
 }
-header.scrolled {
+.header.scrolled {
   border-bottom-color: var(--border);
   transition: border-bottom-color 0.15s ease-out;
 }
@@ -83,18 +83,18 @@ header.scrolled {
   padding: 2.5rem 1.5rem 3.0rem;
 }
 @media (max-width: 480px) {
-  header, footer, .posts, .article {
+  .header, .footer, .posts, .article {
     padding-left: 0.8rem;
     padding-right: 0.8rem;
   }
 }
 
 /* HEADER */
-header p {
+.header p {
   margin-bottom: 0;
 }
 /* FOOTER */
-footer {
+.footer {
   font-family: -apple-system, system-ui, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
   letter-spacing: -0.005rem;
   font-size: 0.7rem;
@@ -105,14 +105,14 @@ footer {
 }
 
 /* POST HEADING */
-.head {
+.post-header {
   margin-bottom: 1rem;
 }
-.head h1 {
+.post-header h1 {
   margin-top: 0;
   margin-bottom: 0.2rem;
 }
-.head * {
+.post-header * {
   color: var(--magenta);
 }
 .post {
@@ -180,13 +180,13 @@ a:link, a:visited {
 code a:link, code a:visited, a:link code, a:visited code {
   color: var(--hyperlink-code);
 }
-header a:link, header a:visited, footer a:link, footer a:visited {
+.header a:link, .header a:visited, .footer a:link, .footer a:visited {
   color: var(--green);
   text-decoration-color: var(--green);
 }
 a:hover,
 code a:hover, a:hover code,
-header a:hover, footer a:hover {
+.header a:hover, .footer a:hover {
   color: var(--magenta);
   text-decoration-color: var(--magenta);
   text-decoration-style: solid;
@@ -350,7 +350,7 @@ a[data-footnote-ref]::after {
 
 /* PRINTING */
 @media print {
-  figure, img, footer {
+  figure, img, .footer {
     display: none !important;
   }
 }
